@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:24:41.014Z",
+  "updatedAt": "2026-11-29T14:25:50.888Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -100,9 +100,9 @@
     },
     {
       "thang": "2027-04",
-      "machineId": "m1",
-      "icon": "🖨️",
-      "ten": "Máy in",
+      "machineId": "m6",
+      "icon": "🤖",
+      "ten": "Máy bế tự động",
       "soMay": 1,
       "giaMay": 3.7,
       "dienGiai": "Máy bế tự động DGM",
@@ -1269,9 +1269,9 @@
     },
     {
       "thang": "2027-04",
-      "machineId": "m1",
-      "icon": "🖨️",
-      "ten": "Máy in",
+      "machineId": "m6",
+      "icon": "🤖",
+      "ten": "Máy bế tự động",
       "soMay": 1,
       "giaMay": 3.7,
       "dienGiai": "Máy bế tự động DGM",
