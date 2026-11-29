@@ -59,7 +59,7 @@
   </header>
   <main class="content">
     <h1>Doanh thu Offset</h1>
-    <p class="muted">Doanh thu tăng đều mỗi tháng · đơn vị: tỷ đồng</p>
+    <p class="muted">Doanh thu tăng đều mỗi tháng · vd 10,2 tỷ · dưới 1 tỷ ghi theo triệu, vd 800tr</p>
 
     <div class="bar">
       <div class="setwrap">
@@ -119,8 +119,12 @@
   <script>
     document.getElementById("user").textContent = currentUser();
     const $ = (id) => document.getElementById(id);
-    const r1 = (n) => Math.round(n * 10) / 10;
-    const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    // dưới 1 tỷ: giữ tới triệu (0.14 → 140tr); từ 1 tỷ: 1 chữ số thập phân
+    const r1 = (n) => Math.abs(n) < 1 ? Math.round(n * 1000) / 1000 : Math.round(n * 10) / 10;
+    const fmt = (n) => {
+      if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
+      return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
+    };
     const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
     const LUONG = [["lInCa", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
