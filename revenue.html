@@ -126,6 +126,8 @@
     .gopdetail .tag.gop { background: #dbeafe; color: #1d4ed8; }
     .gopdetail .ky { display: inline-block; min-width: 44px; padding: 2px 6px; border-radius: 9px; font-size: 11px; font-weight: 800; text-align: center; color: #fff; white-space: nowrap; }
     .gopdetail .ky.ok { background: #16a34a; } .gopdetail .ky.mid { background: #2563eb; } .gopdetail .ky.hi { background: #dc2626; }
+    td.conlai { color: #065f46; font-weight: 800; }
+    td.conlai.am { color: #dc2626; }
     td.dongtien { color: #047857; }
     td.dongtien.am { color: #dc2626; }
     .mbcell { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted #9ca3af; }
@@ -353,7 +355,7 @@
           <td class="cacell"><span class="castep${r.caDaSua ? " edited" : ""}" data-k="${r.thang}" title="${r.caDaSua ? "Đã sửa — " : ""}Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng"><button type="button" class="cab" data-d="-1" title="Bớt 1 ca">−</button><b class="caval">${r.soCaIn}</b><button type="button" class="cab" data-d="1" title="Thêm 1 ca">+</button>${r.caDaSua ? '<button type="button" class="cab rs" data-d="0" title="Về mặc định theo doanh thu">↺</button>' : ""}</span>${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">!${r.caTrong}</span>` : ""}</td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="b">${fmt(r.chenhLechF)}</td><td class="b tdt">${fmt(r.tongChenhLech)}</td><td class="grp"><button type="button" class="link mbcell${r.mbSua ? " edited" : ""}" data-k="${r.thang}" title="${r.mbSua ? "Đã sửa riêng tháng này — " : ""}Bấm để đổi mặt bằng tháng ${mmyy(r.thang)}">${fmt(r.matBang)}</button></td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b${r.thucTra > 0 ? " muted2" : ""}"${r.thucTra > 0 ? ' style="text-decoration:line-through"' : ""}>${fmt(r.tongLuong)}</td><td><button type="button" class="link ttcell${r.thucTra > 0 ? " edited" : ""}" data-k="${r.thang}" title="Bấm để nhập lương thực trả tháng ${mmyy(r.thang)}">${r.thucTra > 0 ? fmt(r.thucTra) : "0"}</button></td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
-          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}">${fmt(r.dongTien)}</td></tr>`;
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b conlai${r.conLai < 0 ? " am" : ""}">${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}">${fmt(r.dongTien)}</td></tr>`;
       }).join("");
       renderFoot();
     }
@@ -480,7 +482,7 @@
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td><td>${fmt(s.dtf)}</td><td>${fmt(s.tdt)}</td>
         <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td>${fmt(s.clf)}</td><td>${fmt(s.tcl)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td>${fmt(s.ttr)}</td><td class="grp">${fmt(s.vc)}</td><td>${fmt(s.ql)}</td>
-        <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td><td>${fmt(rows.at(-1)?.conNoMay || 0)}</td><td class="grp dongtien${s.dtien < 0 ? " am" : ""}">${fmt(s.dtien)}</td></tr>`;
+        <td class="grp">${fmt(s.cp)}</td><td class="conlai${s.con < 0 ? " am" : ""}">${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td><td>${fmt(rows.at(-1)?.conNoMay || 0)}</td><td class="grp dongtien${s.dtien < 0 ? " am" : ""}">${fmt(s.dtien)}</td></tr>`;
       renderPurchases();
       const bad = rows.filter(r => !caValid(r.soCaIn));
       $("caWarn").hidden = !bad.length;
