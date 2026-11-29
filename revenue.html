@@ -169,7 +169,7 @@
       $("rows").innerHTML = rows.map((r, i) => {
         const [yy, mm] = r.thang.split("-"), isNow = r.thang === nowKey, bad = !caValid(r.soCaIn, r.soMayIn);
         return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
-          <td class="l">${mm}/${yy}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
+          <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
           <td class="b">${fmt(r.doanhThu)}</td><td>${r.soMayIn}</td>
           <td><input class="ca${bad ? " bad" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
@@ -188,7 +188,7 @@
         <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td></tr>`;
       const bad = rows.filter(r => !caValid(r.soCaIn, r.soMayIn));
       $("caWarn").hidden = !bad.length;
-      $("caWarn").textContent = bad.length ? `⚠ ${bad.length} tháng có số ca in không hợp lệ (phải là số nguyên nhỏ hơn 2 × số máy in): ${bad.map(r => r.thang.split("-").reverse().join("/")).join(", ")}` : "";
+      $("caWarn").textContent = bad.length ? `⚠ ${bad.length} tháng có số ca in không hợp lệ (phải là số nguyên nhỏ hơn 2 × số máy in): ${bad.map(r => r.thang.slice(5) + "/" + r.thang.slice(2, 4)).join(", ")}` : "";
     }
 
     $("rows").addEventListener("input", (e) => {
