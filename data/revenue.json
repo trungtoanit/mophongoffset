@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:17:12.752Z",
+  "updatedAt": "2026-11-29T14:17:17.353Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -92,7 +92,8 @@
       "ten": "Máy dán cửa sổ suppo",
       "soMay": 1,
       "giaMay": 1,
-      "traTruoc": 0.2
+      "traTruoc": 0.2,
+      "dienGiai": "Máy suppo mới"
     }
   ],
   "gopCfg": {},
@@ -1161,6 +1162,7 @@
       "soMay": 1,
       "giaMay": 1,
       "traTruoc": 0.2,
+      "dienGiai": "Máy suppo mới",
       "tuDong": false,
       "tong": 1,
       "soThang": 12,
