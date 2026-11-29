@@ -8,6 +8,7 @@
   <script src="auth.js"></script>
   <script>requireAuth();</script>
   <script src="autoreload.js" defer></script>
+  <script src="github.js"></script>
   <style>
     nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
     .content { max-width: none; padding: 8px 24px 12px; }
@@ -58,6 +59,20 @@
     .dot.ok { background: #16a34a; } .dot.busy { background: #f59e0b; } .dot.err { background: #dc2626; }
     .h2 { font-size: 15px; margin: 18px 0 8px; }
     .panel2 { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; max-width: 900px; }
+    td.gop { position: relative; padding-right: 24px; }
+    td.gop .plus { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; margin: 0; padding: 0; border-radius: 50%; font-size: 13px; line-height: 18px; background: #2563eb; color: #fff; opacity: 0; }
+    td.gop:hover .plus, td.gop .plus:focus { opacity: 1; }
+    td.gop .mark { color: #2563eb; font-size: 9px; margin-right: 4px; vertical-align: middle; }
+    .buypop { position: fixed; z-index: 20; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px; font-size: 12px; width: 260px; }
+    .buypop .t { font-weight: 700; margin-bottom: 6px; }
+    .buypop .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-height: 180px; overflow: auto; }
+    .buypop .types button { margin: 0; padding: 4px; font-size: 11px; background: #f9fafb; color: #1d2330; border: 1px solid #e5e7eb; border-radius: 6px; line-height: 1.2; }
+    .buypop .types button.on { border-color: #2563eb; background: #eef4ff; }
+    .buypop .types b { display: block; font-size: 18px; }
+    .buypop .row { display: flex; gap: 6px; margin-top: 6px; align-items: end; }
+    .buypop label { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; color: #6b7280; font-weight: 600; }
+    .buypop input { width: 80px; padding: 3px 5px; font-size: 12px; }
+    .buypop .ok { margin: 0 0 0 auto; padding: 5px 12px; font-size: 12px; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
   </style>
 </head>
@@ -78,7 +93,6 @@
             <label>Từ (tỷ)<input type="number" id="from" min="0" step="1"></label>
             <label>Đến (tỷ)<input type="number" id="to" min="0" step="1"></label>
             <label>Bước/tháng<input type="number" id="step" min="0.1" step="0.1"></label>
-            <label>DT/máy<input type="number" id="dtmay" min="0.1" step="0.5"></label>
             <label>DT/ca (tỷ)<input type="number" id="dtca" min="0.1" step="0.5"></label>
             <label>NVL %<input type="number" id="nvl" min="0" step="0.5"></label>
             <label>MB (tỷ)<input type="number" id="matbang" min="0" step="0.05"></label>
@@ -105,7 +119,7 @@
           </div>
           <div class="gh" id="connectedBox" hidden>GitHub: đã kết nối · <button type="button" class="link" id="disconnect">Ngắt</button></div>
           <div class="gh"><button type="button" class="link" id="reset">Khôi phục mặc định</button></div>
-          <div class="help">Số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên). Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên), tự nâng lên nếu cần để số ca in < 2 × số máy. Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (xoá ô để về mặc định). Đơn vị: 10,2 tỷ; dưới 1 tỷ ghi theo triệu (800tr).</div>
+          <div class="help">Số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên). Số máy in = ⌈số ca ÷ 2⌉ + 1 máy dự phòng (1 máy chạy tối đa 2 ca). Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng (xoá ô để về mặc định), số máy tự tính lại. Đơn vị: 10,2 tỷ; dưới 1 tỷ ghi theo triệu (800tr).</div>
         </div>
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
@@ -133,7 +147,7 @@
     <h2 id="muamay" class="h2">Chi tiết mua máy</h2>
     <div class="panel2">
       <table>
-        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th>Số máy mua</th><th>Giá / máy</th><th>Tổng tiền</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th></tr></thead>
+        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l">Loại máy</th><th>Số máy mua</th><th>Giá / máy</th><th>Tổng tiền</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th></tr></thead>
         <tbody id="buyRows"></tbody>
       </table>
     </div>
@@ -148,7 +162,7 @@
       if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
       return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
     };
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, dtca: 3, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtca: 3, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
     const LUONG = [["pIn", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
@@ -156,7 +170,9 @@
 
     let caIn = {};      // số ca in nhập tay theo tháng: { "2027-01": 3 }
     let rows = [];
-    let purchases = []; // các lần mua máy      // dữ liệu đã tính, ghi ra JSON
+    let purchases = []; // các lần mua máy (tự động + mua thêm)
+    let muaThem = [];   // máy mua thêm nhập tay: { thang, machineId, icon, ten, soMay, giaMay }
+    let machineList = []; // từ data/machines.json      // dữ liệu đã tính, ghi ra JSON
     let sha = null;     // sha hiện tại của file trên GitHub
 
     // ---------- trạng thái ----------
@@ -167,14 +183,16 @@
     // ---------- tính toán ----------
     const num = (id) => Math.max(0, +$(id).value || 0);
     const settings = () => Object.fromEntries(KEYS.map(k => [k, k === "start" ? $(k).value || DEFAULTS.start : +$(k).value]));
-    const caValid = (ca, may) => Number.isInteger(ca) && ca >= 0 && (ca < 2 * may || (may === 0 && ca === 0));
+    // 1 máy in chạy tối đa 2 ca → số máy = ⌈số ca ÷ 2⌉ + 1 máy dự phòng (luôn thoả số ca < 2 × số máy)
+    const mayChoCa = (ca) => ca > 0 ? Math.ceil(ca / 2) + 1 : 0;
+    const caValid = (ca) => Number.isInteger(ca) && ca >= 0;
 
     function compute() {
       const [y, m] = ($("start").value || DEFAULTS.start).split("-").map(Number);
       const from = +$("from").value, to = +$("to").value, step = Math.abs(+$("step").value) || 1;
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
-      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), tc = num("taichinh"), ql = num("quanly") / 100, dtmay = num("dtmay") || 1, dtca = num("dtca") || 1;
+      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), tc = num("taichinh"), ql = num("quanly") / 100, dtca = num("dtca") || 1;
       const pIn = num("pIn") / 100;
       const tyLe = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id) / 100]));  // % doanh thu
       const inMoiCa = num("lInCa") / 1000;                                                   // triệu → tỷ
@@ -182,14 +200,12 @@
         const d = new Date(y, m - 1 + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
         // số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên)
-        // số máy = doanh thu ÷ DT 1 máy, nâng lên nếu cần để số ca < 2 × số máy
         const dt = from + dir * step * i, caMacDinh = Math.ceil(dt / dtca - 1e-9);
-        const mayTheoDT = Math.ceil(dt / dtmay - 1e-9), may = Math.max(mayTheoDT, Math.floor(caMacDinh / 2) + 1);
-        const sua = key in caIn, ca = sua ? caIn[key] : caMacDinh;
+        const sua = key in caIn, ca = sua ? caIn[key] : caMacDinh, may = mayChoCa(ca);
         // mặc định lương In = % doanh thu; tháng nào sửa số ca thì = số ca × tiền/ca
         const luong = { in: sua ? ca * inMoiCa : dt * pIn, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
-        const r = { thang: key, doanhThu: dt, soMayIn: may, mayNangLen: may > mayTheoDT, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
+        const r = { thang: key, doanhThu: dt, soMayIn: may, mayChay: Math.ceil(ca / 2), mayDuPhong: ca > 0 ? 1 : 0, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
         r.chenhLech = r.doanhThu - r.nvl;
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen + r.quanLy;
         r.conLai = r.doanhThu - r.tongChiPhi;
@@ -200,17 +216,21 @@
       // mua máy: tháng nào số máy tăng so với tháng trước → mua thêm; góp đều trong N tháng kế tiếp
       const gia = num("giamay"), N = Math.max(1, Math.round(num("thanggop")) || 12);
       purchases = [];
-      rows.forEach((r, i) => {
-        const them = i ? r.soMayIn - rows[i - 1].soMayIn : 0;
-        if (them <= 0) return;
-        const p = { thang: r.thang, soMay: them, giaMay: gia, tong: them * gia, gopThang: them * gia / N, tu: null, den: null };
+      const addPurchase = (i, p) => {
+        p.tong = p.soMay * p.giaMay; p.gopThang = p.tong / N; p.tu = null; p.den = null;
         for (let k = i + 1; k <= i + N; k++) {
-          const d = new Date(+r.thang.slice(0, 4), +r.thang.slice(5) - 1 + (k - i), 1);
+          const d = new Date(+p.thang.slice(0, 4), +p.thang.slice(5) - 1 + (k - i), 1);
           const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
           p.tu ??= key; p.den = key;
           if (rows[k]) rows[k].gopMay += p.gopThang;
         }
         purchases.push(p);
+      };
+      rows.forEach((r, i) => {
+        const them = i ? r.soMayIn - rows[i - 1].soMayIn : 0;
+        if (them > 0) addPurchase(i, { thang: r.thang, icon: "🖨️", ten: "Máy in", tuDong: true, soMay: them, giaMay: gia });
+        // máy mua thêm (bấm + ở cột Góp máy)
+        muaThem.forEach((m, j) => { if (m.thang === r.thang) addPurchase(i, { ...m, idx: j, tuDong: false }); });
       });
     }
 
@@ -225,25 +245,26 @@
       $("hQL").textContent = `CPQL ${$("quanly").value || 0}%`;
       const today = new Date(), nowKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
       $("rows").innerHTML = rows.map((r, i) => {
-        const [yy, mm] = r.thang.split("-"), isNow = r.thang === nowKey, bad = !caValid(r.soCaIn, r.soMayIn);
+        const [yy, mm] = r.thang.split("-"), isNow = r.thang === nowKey, bad = !caValid(r.soCaIn);
         return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
           <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
-          <td class="b">${fmt(r.doanhThu)}</td><td${r.mayNangLen ? ` title="Nâng từ ${Math.ceil(r.doanhThu / (num('dtmay') || 1) - 1e-9)} lên ${r.soMayIn} máy để số ca in < 2 × số máy" style="color:#b45309;font-weight:700"` : ""}>${r.soMayIn}</td>
-          <td><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
+          <td class="b">${fmt(r.doanhThu)}</td><td title="${r.mayChay} máy chạy + ${r.mayDuPhong} dự phòng">${r.soMayIn} <span class="muted2" style="font-size:11px">(${r.mayChay}+${r.mayDuPhong})</span></td>
+          <td><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng"></td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
-          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td>${fmt(r.gopMay)}</td></tr>`;
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${muaThem.some(m => m.thang === r.thang) ? '<span class="mark" title="Có máy mua thêm tháng này">●</span>' : ""}${fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td></tr>`;
       }).join("");
       renderFoot();
     }
 
     const mmyy = (k) => `${k.slice(5)}/${k.slice(2, 4)}`;
+    const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     function renderPurchases() {
       const last = rows.at(-1)?.thang;
-      $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => `<tr><td class="l muted2">${i + 1}</td><td class="l">${mmyy(p.thang)}</td><td>${p.soMay}</td>
+      $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => `<tr><td class="l muted2">${i + 1}</td><td class="l">${mmyy(p.thang)}</td><td class="l">${p.icon || ""} ${esc(p.ten || "")}${p.tuDong ? ' <span class="muted2">(tự động)</span>' : ""}</td><td>${p.soMay}</td>
         <td>${fmt(p.giaMay)}</td><td class="b">${fmt(p.tong)}</td><td>${fmt(p.gopThang)}</td>
-        <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}</td></tr>`).join("")
-        : `<tr><td class="l muted2" colspan="7">Chưa có lần mua máy nào</td></tr>`;
+        <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}${p.tuDong ? "" : ` <button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`).join("")
+        : `<tr><td class="l muted2" colspan="8">Chưa có lần mua máy nào</td></tr>`;
     }
 
     function renderFoot() {
@@ -254,22 +275,22 @@
         <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.vc)}</td><td>${fmt(s.ql)}</td>
         <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td></tr>`;
       renderPurchases();
-      const bad = rows.filter(r => !caValid(r.soCaIn, r.soMayIn));
+      const bad = rows.filter(r => !caValid(r.soCaIn));
       $("caWarn").hidden = !bad.length;
       if (document.querySelector(".panel").style.maxHeight) fitTable();
-      $("caWarn").textContent = bad.length ? `⚠ ${bad.length} tháng có số ca in không hợp lệ (phải là số nguyên nhỏ hơn 2 × số máy in): ${bad.map(r => r.thang.slice(5) + "/" + r.thang.slice(2, 4)).join(", ")}` : "";
+      $("caWarn").textContent = bad.length ? `⚠ ${bad.length} tháng có số ca in không hợp lệ (phải là số nguyên ≥ 0): ${bad.map(r => r.thang.slice(5) + "/" + r.thang.slice(2, 4)).join(", ")}` : "";
     }
 
     $("rows").addEventListener("input", (e) => {
       const el = e.target;
       if (!el.classList.contains("ca")) return;
-      const may = +el.dataset.may, ca = el.value === "" ? NaN : +el.value;
+      const ca = el.value === "" ? NaN : +el.value;
       if (el.value === "") {  // xoá ô → bỏ sửa, quay về mặc định
         delete caIn[el.dataset.k]; render(); document.querySelector(`.ca[data-k="${el.dataset.k}"]`)?.focus(); scheduleSave(); return;
       }
-      const ok = caValid(ca, may);
+      const ok = caValid(ca);
       el.classList.toggle("bad", !ok);
-      if (!ok) { setStatus(`Số ca in phải là số nguyên nhỏ hơn ${2 * may} (2 × ${may} máy) — chưa lưu`, "err"); return; }
+      if (!ok) { setStatus("Số ca in phải là số nguyên ≥ 0 — chưa lưu", "err"); return; }
       caIn[el.dataset.k] = ca;
       render();  // lương In phụ thuộc số ca in → tính lại cả dòng
       const again = document.querySelector(`.ca[data-k="${el.dataset.k}"]`);
@@ -284,7 +305,7 @@
 
     function buildJson() {
       const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
-      return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, rows: rows.map(round), muaMay: purchases.map(p => ({ ...p, giaMay: r1(p.giaMay), tong: r1(p.tong), gopThang: r1(p.gopThang) })) }, null, 2) + "\n";
+      return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, muaThem, rows: rows.map(round), muaMay: purchases.map(p => ({ ...p, idx: undefined, giaMay: r1(p.giaMay), tong: r1(p.tong), gopThang: r1(p.gopThang) })) }, null, 2) + "\n";
     }
 
     async function fetchRemote() {
@@ -303,6 +324,8 @@
       const s = { ...DEFAULTS, ...(data?.settings || {}) };
       KEYS.forEach(k => $(k).value = s[k]);
       caIn = data?.soCaIn || {};
+      muaThem = data?.muaThem || [];
+      GH.load("data/machines.json").then(d => machineList = d?.machines || []);
       render();
       $("now")?.scrollIntoView({ block: "center" });
       if (data?.updatedAt) setStatus(`Đã tải file JSON · cập nhật lần cuối ${new Date(data.updatedAt).toLocaleString("vi-VN")}${data.updatedBy ? " bởi " + data.updatedBy : ""}`, "ok");
@@ -375,6 +398,41 @@
     $("gear").addEventListener("click", (e) => { e.stopPropagation(); const p = $("settings"); p.hidden = !p.hidden; $("gear").setAttribute("aria-expanded", !p.hidden); });
     $("settings").addEventListener("click", (e) => e.stopPropagation());
     document.addEventListener("click", () => { $("settings").hidden = true; $("gear").setAttribute("aria-expanded", "false"); });
+
+    // ---------- + mua máy ở cột Góp máy ----------
+    function closeBuy() { document.querySelector(".buypop")?.remove(); }
+    $("rows").addEventListener("click", (e) => {
+      const btn = e.target.closest(".plus"); if (!btn) return;
+      e.stopPropagation(); closeBuy();
+      const thang = btn.dataset.k, list = machineList.length ? machineList : [{ id: "m1", icon: "🖨️", ten: "Máy in", giaMay: num("giamay") }];
+      let chon = list[0];
+      const pop = document.createElement("div"); pop.className = "buypop";
+      pop.innerHTML = `<div class="t">Mua máy tháng ${mmyy(thang)}</div>
+        <div class="types">${list.map((m, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'}><b>${m.icon}</b>${esc(m.ten)}</button>`).join("")}</div>
+        <div class="row"><label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
+          <label>Giá/máy (tỷ)<input type="number" id="bGia" min="0" step="0.1" value="${+chon.giaMay || num("giamay")}"></label>
+          <button type="button" class="ok" id="bOk">Thêm</button></div>`;
+      document.body.appendChild(pop);
+      const b = btn.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - 270, b.right - 260)) + "px";
+      pop.style.top = (b.bottom + 270 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
+      pop.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const t = ev.target.closest("[data-i]");
+        if (t) { chon = list[+t.dataset.i]; pop.querySelectorAll(".types button").forEach(x => x.classList.toggle("on", x === t)); if (+chon.giaMay) pop.querySelector("#bGia").value = chon.giaMay; }
+        if (ev.target.id === "bOk") {
+          const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = Math.max(0, +pop.querySelector("#bGia").value || 0);
+          muaThem.push({ thang, machineId: chon.id, icon: chon.icon, ten: chon.ten, soMay: so, giaMay: giaM });
+          closeBuy(); render(); scheduleSave();
+        }
+      });
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".buypop")) closeBuy(); });
+    $("buyRows").addEventListener("click", (e) => {
+      const x = e.target.closest(".xbuy"); if (!x) return;
+      const m = muaThem[+x.dataset.idx];
+      if (m && confirm(`Xoá lần mua ${m.soMay} × ${m.ten} tháng ${mmyy(m.thang)}?`)) { muaThem.splice(+x.dataset.idx, 1); render(); scheduleSave(); }
+    });
 
     // header bảng cố định: bảng cuộn trong khung cao vừa màn hình
     function fitTable() {
