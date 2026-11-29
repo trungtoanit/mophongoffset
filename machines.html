@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh sách máy – Mô phỏng Offset</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+  <script src="autoreload.js" defer></script>
+  <script src="github.js"></script>
+  <style>
+    nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
+    .content { max-width: 1100px; padding: 8px 24px 24px; }
+    .bar { display: flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 10px; font-size: 12px; color: #6b7280; }
+    .ttl { margin: 0 6px 0 0; font-size: 18px; color: #1d2330; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; flex: none; }
+    .dot.ok { background: #16a34a; } .dot.busy { background: #f59e0b; } .dot.err { background: #dc2626; }
+    .stat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conn { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+    .conn input { width: 180px; padding: 4px 6px; font-size: 12px; }
+    .conn button { margin: 0; padding: 4px 10px; font-size: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+    .card .top { display: flex; align-items: center; gap: 10px; }
+    .icon { width: 48px; height: 48px; flex: none; font-size: 28px; line-height: 48px; text-align: center; border-radius: 10px; background: #eef4ff; border: 1px solid #dbe5ff; cursor: pointer; padding: 0; margin: 0; }
+    .icon:hover { background: #dbe5ff; }
+    .name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; }
+    .name:hover, .name:focus { border-color: #d1d5db; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .fields label { margin: 0; font-size: 11px; font-weight: 600; color: #6b7280; display: flex; flex-direction: column; gap: 2px; }
+    .fields input { width: 100%; min-width: 0; padding: 4px 6px; font-size: 13px; border-radius: 6px; text-align: right; }
+    .del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; margin: 0; padding: 0; border-radius: 6px; background: transparent; color: #9ca3af; font-size: 16px; line-height: 1; }
+    .del:hover { background: #fee2e2; color: #dc2626; }
+    .card:not(:hover) .del { opacity: 0; }
+    .add { border: 1px dashed #c7d2fe; background: #f8faff; color: #2563eb; font-weight: 600; border-radius: 10px; min-height: 120px; margin: 0; }
+    .add:hover { background: #eef4ff; }
+    .picker { position: absolute; z-index: 10; top: 62px; left: 10px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 6px; display: grid; grid-template-columns: repeat(6, 32px); gap: 4px; }
+    .picker button { margin: 0; padding: 0; width: 32px; height: 32px; font-size: 20px; background: #fff; border-radius: 6px; }
+    .picker button:hover { background: #eef4ff; }
+    .sum { margin-top: 14px; font-size: 13px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav><strong style="margin-right:20px">Mô phỏng Offset</strong><a href="index.html">Trang chủ</a><a href="revenue.html">Doanh thu</a><a href="machines.html"><b>Danh sách máy</b></a></nav>
+    <span>Xin chào, <b id="user"></b> · <button class="link" onclick="logout()">Đăng xuất</button></span>
+  </header>
+  <main class="content">
+    <div class="bar">
+      <h1 class="ttl">Danh sách máy</h1>
+      <span class="dot" id="dot"></span><span class="stat" id="status">Đang tải…</span>
+      <div class="conn" id="connectBox" hidden>
+        <input type="password" id="token" placeholder="GitHub token để lưu" autocomplete="off">
+        <button type="button" id="connect">Kết nối</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="sum" id="sum"></p>
+  </main>
+
+  <script>
+    document.getElementById("user").textContent = currentUser();
+    const $ = (id) => document.getElementById(id);
+    const FILE = "data/machines.json";
+    const ICONS = ["🖨️", "📰", "🧱", "🎞️", "💧", "✨", "✋", "✂️", "⚙️", "🤖", "📦", "🧩", "🔗", "📎", "🏭", "🔧", "🗜️", "📐"];
+    const DEFAULT_MACHINES = [
+      { icon: "🖨️", ten: "Máy in" },
+      { icon: "🧱", ten: "Máy bồi" },
+      { icon: "🎞️", ten: "Máy cán màng" },
+      { icon: "💧", ten: "Máy phủ" },
+      { icon: "✋", ten: "Máy bế tay" },
+      { icon: "🤖", ten: "Máy bế tự động" },
+      { icon: "📦", ten: "Máy dán duplex" },
+      { icon: "🧩", ten: "Máy dán 1 mảnh" },
+      { icon: "🔗", ten: "Máy dán 2 mảnh" },
+    ].map((m, i) => ({ id: `m${i + 1}`, soLuong: 0, giaMay: 0, ...m }));
+
+    let machines = [];
+    const fmtNum = (n) => (+n || 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    function setStatus(t, k = "") { $("status").textContent = t; $("dot").className = "dot " + k; }
+    function showConnect() { $("connectBox").hidden = !!GH.token(); }
+
+    function render() {
+      $("grid").innerHTML = machines.map(m => `
+        <div class="card" data-id="${m.id}">
+          <button class="del" title="Xoá máy" data-act="del">×</button>
+          <div class="top">
+            <button class="icon" title="Đổi icon" data-act="icon">${m.icon}</button>
+            <input class="name" data-f="ten" value="${esc(m.ten)}" aria-label="Tên máy">
+          </div>
+          <div class="fields">
+            <label>Số lượng<input type="number" min="0" step="1" data-f="soLuong" value="${m.soLuong}"></label>
+            <label>Giá / máy (tỷ)<input type="number" min="0" step="0.1" data-f="giaMay" value="${m.giaMay}"></label>
+          </div>
+        </div>`).join("") + `<button class="add" id="add">＋ Thêm máy</button>`;
+      const tong = machines.reduce((a, m) => a + (+m.soLuong || 0), 0);
+      const tien = machines.reduce((a, m) => a + (+m.soLuong || 0) * (+m.giaMay || 0), 0);
+      $("sum").textContent = `${machines.length} loại máy · tổng ${fmtNum(tong)} máy · giá trị ${fmtNum(tien)} tỷ`;
+    }
+
+    // ---------- lưu ----------
+    let timer = null, saving = false, pending = false, waiting = false;
+    window.canReload = () => !saving && !waiting && !pending && document.activeElement?.tagName !== "INPUT";
+    function scheduleSave() {
+      if (!GH.token()) { setStatus("Chưa kết nối GitHub — thay đổi CHƯA được lưu. Dán token bên phải để lưu.", "err"); $("token").focus(); return; }
+      setStatus("Đang chờ lưu…", "busy"); waiting = true;
+      clearTimeout(timer); timer = setTimeout(save, 1200);
+    }
+    async function save() {
+      if (saving) { pending = true; return; }
+      saving = true; waiting = false; setStatus("Đang lưu lên GitHub…", "busy");
+      try {
+        await GH.save(FILE, { updatedAt: new Date().toISOString(), updatedBy: currentUser(), machines }, `Cập nhật danh sách máy (${currentUser()})`);
+        setStatus(`Đã lưu vào ${FILE} lúc ${new Date().toLocaleTimeString("vi-VN")}`, "ok");
+      } catch (e) { setStatus(`Lưu thất bại: ${e.message}`, "err"); }
+      finally { saving = false; if (pending) { pending = false; save(); } }
+    }
+
+    // ---------- sự kiện ----------
+    $("grid").addEventListener("input", (e) => {
+      const f = e.target.dataset.f; if (!f) return;
+      const m = machines.find(x => x.id === e.target.closest(".card").dataset.id);
+      m[f] = f === "ten" ? e.target.value : Math.max(0, +e.target.value || 0);
+      const tong = machines.reduce((a, x) => a + (+x.soLuong || 0), 0), tien = machines.reduce((a, x) => a + (+x.soLuong || 0) * (+x.giaMay || 0), 0);
+      $("sum").textContent = `${machines.length} loại máy · tổng ${fmtNum(tong)} máy · giá trị ${fmtNum(tien)} tỷ`;
+      scheduleSave();
+    });
+    $("grid").addEventListener("click", (e) => {
+      document.querySelectorAll(".picker").forEach(p => p.remove());
+      if (e.target.id === "add") {
+        machines.push({ id: "m" + Date.now(), icon: "🔧", ten: "Máy mới", soLuong: 0, giaMay: 0 });
+        render(); scheduleSave();
+        const names = document.querySelectorAll(".name"); names[names.length - 1].select();
+        return;
+      }
+      const card = e.target.closest(".card"); if (!card) return;
+      const m = machines.find(x => x.id === card.dataset.id), act = e.target.dataset.act;
+      if (act === "del" && confirm(`Xoá "${m.ten}"?`)) { machines = machines.filter(x => x !== m); render(); scheduleSave(); }
+      if (act === "icon") {
+        e.stopPropagation();
+        const p = document.createElement("div"); p.className = "picker";
+        p.innerHTML = ICONS.map(i => `<button data-pick="${i}">${i}</button>`).join("");
+        p.addEventListener("click", (ev) => { const i = ev.target.dataset.pick; if (!i) return; ev.stopPropagation(); m.icon = i; render(); scheduleSave(); });
+        card.appendChild(p);
+      }
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".picker") && !e.target.closest(".icon")) document.querySelectorAll(".picker").forEach(p => p.remove()); });
+    $("connect").addEventListener("click", async () => {
+      const t = $("token").value.trim(); if (!t) return;
+      setStatus("Đang kiểm tra token…", "busy");
+      try { await GH.connect(t); $("token").value = ""; showConnect(); save(); }
+      catch (e) { setStatus(`Kết nối thất bại: ${e.message}`, "err"); }
+    });
+
+    (async () => {
+      showConnect();
+      const data = await GH.load(FILE);
+      machines = data?.machines?.length ? data.machines : DEFAULT_MACHINES.map(m => ({ ...m }));
+      render();
+      setStatus(data?.updatedAt ? `Đã tải · cập nhật lần cuối ${new Date(data.updatedAt).toLocaleString("vi-VN")}` : "Danh sách mặc định (chưa có file JSON)", data ? "ok" : "");
+    })();
+  </script>
+</body>
+</html>

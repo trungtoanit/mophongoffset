@@ -1,0 +1,69 @@
+{
+  "updatedAt": "2026-11-29T13:43:45Z",
+  "updatedBy": "admin",
+  "machines": [
+    {
+      "id": "m1",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "🖨️",
+      "ten": "Máy in"
+    },
+    {
+      "id": "m2",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "🧱",
+      "ten": "Máy bồi"
+    },
+    {
+      "id": "m3",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "🎞️",
+      "ten": "Máy cán màng"
+    },
+    {
+      "id": "m4",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "💧",
+      "ten": "Máy phủ"
+    },
+    {
+      "id": "m5",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "✋",
+      "ten": "Máy bế tay"
+    },
+    {
+      "id": "m6",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "🤖",
+      "ten": "Máy bế tự động"
+    },
+    {
+      "id": "m7",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "📦",
+      "ten": "Máy dán duplex"
+    },
+    {
+      "id": "m8",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "🧩",
+      "ten": "Máy dán 1 mảnh"
+    },
+    {
+      "id": "m9",
+      "soLuong": 0,
+      "giaMay": 0,
+      "icon": "🔗",
+      "ten": "Máy dán 2 mảnh"
+    }
+  ]
+}
