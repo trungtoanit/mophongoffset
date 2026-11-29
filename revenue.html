@@ -159,6 +159,24 @@
     .mbpop .chk { flex-direction: row; align-items: center; gap: 6px; color: #374151; }
     .mbpop .acts { display: flex; justify-content: space-between; align-items: center; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
+    .pdfbtn { margin-left: auto; padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #111827; font-size: 12px; cursor: pointer; }
+    .pdfbtn:hover { background: #f3f4f6; }
+    .ptitle { display: none; }
+    @page { size: A3 landscape; margin: 8mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .topbar, .bar, .warn, dialog, .pop, .cab, td .plus { display: none !important; }
+      .content { padding: 0; margin: 0; max-width: none; }
+      .ptitle { display: block; margin: 0 0 6px; font-size: 16px; }
+      .ptitle small { font-weight: 400; color: #6b7280; font-size: 11px; margin-left: 8px; }
+      .panel { max-height: none !important; overflow: visible; border: 0; border-radius: 0; }
+      .panel table { zoom: var(--pz, 1); }
+      thead th, tfoot td { position: static !important; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      a, .link { color: inherit !important; text-decoration: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -210,7 +228,9 @@
         </div>
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
+      <button type="button" class="pdfbtn" id="pdfBtn" title="Xuất bảng ra PDF (chọn Lưu dưới dạng PDF)">⬇ Xuất PDF</button>
     </div>
+    <h1 class="ptitle" id="ptitle"></h1>
     <p class="warn" id="caWarn" hidden></p>
 
     <div class="panel">
@@ -906,6 +926,21 @@
       panel.style.setProperty("--h1", document.querySelector("thead tr").offsetHeight + "px");
     }
     addEventListener("resize", fitTable);
+
+    // Xuất PDF: in khổ A3 ngang, thu nhỏ bảng cho vừa chiều rộng trang
+    const PRINT_W = 1525; // px ≈ 420mm − 2×8mm lề
+    let oldTitle = document.title;
+    addEventListener("beforeprint", () => {
+      const t = document.querySelector(".panel table");
+      t.style.width = "max-content"; const w = t.scrollWidth; t.style.width = "";
+      document.querySelector(".panel").style.setProperty("--pz", Math.min(1, PRINT_W / w).toFixed(3));
+      const d = new Date(), p2 = n => String(n).padStart(2, "0");
+      $("ptitle").innerHTML = `Doanh thu Offset <small>Xuất ngày ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}</small>`;
+      oldTitle = document.title;
+      document.title = `Doanh-thu-Offset-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    });
+    addEventListener("afterprint", () => { document.title = oldTitle; });
+    $("pdfBtn").addEventListener("click", () => window.print());
 
     showConnect();
     loadData().then(fitTable);
