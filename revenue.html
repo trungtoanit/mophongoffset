@@ -48,6 +48,7 @@
     tbody tr:nth-child(even) { background: #fbfcfd; }
     tbody tr:hover { background: #eef4ff; }
     tfoot td { font-weight: 700; background: #f9fafb; border-bottom: 0; }
+    #foot td { font-size: 14px; font-weight: 800; line-height: 1.25; padding-top: 10px; padding-bottom: 10px; background: #eef2ff; color: #1e293b; box-shadow: inset 0 2px 0 #c7d2fe; white-space: normal; }
     .b { font-weight: 600; }
     tbody tr.now, tbody tr.now:hover { background: #fff7d6; font-weight: 700; box-shadow: inset 4px 0 0 #f59e0b; }
     tbody tr.now td { color: #1d2330; }
@@ -115,7 +116,7 @@
     .cfg { width: 72px; padding: 3px 6px; font-size: 12px; text-align: right; border-radius: 5px; }
     td.tdt { color: #1e40af; }
     .gopamt { font: inherit; font-weight: 600; color: #1d4ed8; text-decoration: underline dotted; cursor: pointer; }
-    .gopdetail { width: 540px; max-height: 85vh; overflow: auto; }
+    .gopdetail { width: min(720px, calc(100vw - 16px)); max-height: 85vh; overflow: auto; }
     .gopdetail table { width: 100%; font-size: 12px; }
     .gopdetail th, .gopdetail td { position: static; padding: 5px 4px; box-shadow: none; }
     .gopdetail tfoot td { background: #f9fafb; font-weight: 700; }
@@ -690,7 +691,7 @@
         </tbody><tfoot><tr><td class="l" colspan="3">Tổng</td><td class="b">${fmt(r.gopMay)}</td></tr></tfoot></table>`;
       document.body.appendChild(pop);
       const b = btn.getBoundingClientRect();
-      pop.style.left = Math.max(8, Math.min(innerWidth - 550, b.right - 540)) + "px";
+      pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, b.right - pop.offsetWidth)) + "px";
       pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
       pop.addEventListener("click", (ev) => { ev.stopPropagation(); const tr = ev.target.closest(".pick"); if (tr) editPurchase(tr.dataset.pk); });
     });
