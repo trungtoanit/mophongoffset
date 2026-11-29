@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:25:50.888Z",
+  "updatedAt": "2026-11-29T14:34:12.176Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -46,7 +46,8 @@
       "ten": "Máy in",
       "soMay": 1,
       "giaMay": 3,
-      "traTruoc": 0.5
+      "traTruoc": 0.5,
+      "dienGiai": "Máy bồi Fengchi 1700"
     },
     {
       "thang": "2026-05",
@@ -135,6 +136,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.3,
       "conNoMay": 10.5,
+      "dongTien": -1.1,
       "luongCongNhan": {
         "in": 0.21,
         "canMang": 0.03,
@@ -168,6 +170,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.2,
       "conNoMay": 9.3,
+      "dongTien": -0.834,
       "luongCongNhan": {
         "in": 0.22,
         "canMang": 0.033,
@@ -201,6 +204,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.2,
       "conNoMay": 8.1,
+      "dongTien": -0.618,
       "luongCongNhan": {
         "in": 0.24,
         "canMang": 0.036,
@@ -234,6 +238,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.6,
       "conNoMay": 15.2,
+      "dongTien": -0.772,
       "luongCongNhan": {
         "in": 0.26,
         "canMang": 0.039,
@@ -267,6 +272,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.9,
       "conNoMay": 13.3,
+      "dongTien": -0.88,
       "luongCongNhan": {
         "in": 0.28,
         "canMang": 0.042,
@@ -300,6 +306,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.7,
       "conNoMay": 11.6,
+      "dongTien": -0.414,
       "luongCongNhan": {
         "in": 0.3,
         "canMang": 0.045,
@@ -333,6 +340,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.7,
       "conNoMay": 10,
+      "dongTien": -0.198,
       "luongCongNhan": {
         "in": 0.32,
         "canMang": 0.048,
@@ -366,6 +374,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.4,
       "conNoMay": 8.6,
+      "dongTien": 0.261,
       "luongCongNhan": {
         "in": 0.34,
         "canMang": 0.051,
@@ -399,6 +408,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.4,
       "conNoMay": 7.2,
+      "dongTien": 0.477,
       "luongCongNhan": {
         "in": 0.36,
         "canMang": 0.054,
@@ -432,6 +442,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.4,
       "conNoMay": 10.8,
+      "dongTien": 0.693,
       "luongCongNhan": {
         "in": 0.38,
         "canMang": 0.057,
@@ -465,6 +476,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.8,
       "conNoMay": 8.9,
+      "dongTien": 0.492,
       "luongCongNhan": {
         "in": 0.4,
         "canMang": 0.06,
@@ -498,6 +510,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.8,
       "conNoMay": 7.2,
+      "dongTien": 0.775,
       "luongCongNhan": {
         "in": 0.42,
         "canMang": 0.063,
@@ -531,6 +544,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.3,
       "conNoMay": 5.8,
+      "dongTien": 1.4,
       "luongCongNhan": {
         "in": 0.44,
         "canMang": 0.066,
@@ -564,6 +578,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.1,
       "conNoMay": 4.7,
+      "dongTien": 1.9,
       "luongCongNhan": {
         "in": 0.46,
         "canMang": 0.069,
@@ -597,6 +612,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.1,
       "conNoMay": 3.6,
+      "dongTien": 2.1,
       "luongCongNhan": {
         "in": 0.48,
         "canMang": 0.072,
@@ -630,6 +646,7 @@
       "taiChinh": 1.2,
       "gopMay": 1.1,
       "conNoMay": 7.5,
+      "dongTien": 2.3,
       "luongCongNhan": {
         "in": 0.5,
         "canMang": 0.075,
@@ -663,6 +680,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 6.7,
+      "dongTien": 2.8,
       "luongCongNhan": {
         "in": 0.52,
         "canMang": 0.078,
@@ -696,6 +714,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 5.8,
+      "dongTien": 3,
       "luongCongNhan": {
         "in": 0.54,
         "canMang": 0.081,
@@ -729,6 +748,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 5,
+      "dongTien": 3.2,
       "luongCongNhan": {
         "in": 0.56,
         "canMang": 0.084,
@@ -762,6 +782,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 4.2,
+      "dongTien": 3.4,
       "luongCongNhan": {
         "in": 0.58,
         "canMang": 0.087,
@@ -795,6 +816,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 3.3,
+      "dongTien": 3.6,
       "luongCongNhan": {
         "in": 0.6,
         "canMang": 0.09,
@@ -828,6 +850,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 7.5,
+      "dongTien": 3.9,
       "luongCongNhan": {
         "in": 0.62,
         "canMang": 0.093,
@@ -861,6 +884,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 6.7,
+      "dongTien": 4.1,
       "luongCongNhan": {
         "in": 0.64,
         "canMang": 0.096,
@@ -894,6 +918,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 5.8,
+      "dongTien": 4.3,
       "luongCongNhan": {
         "in": 0.66,
         "canMang": 0.099,
@@ -927,6 +952,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 5,
+      "dongTien": 4.5,
       "luongCongNhan": {
         "in": 0.68,
         "canMang": 0.102,
@@ -960,6 +986,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 4.2,
+      "dongTien": 4.7,
       "luongCongNhan": {
         "in": 0.7,
         "canMang": 0.105,
@@ -993,6 +1020,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 3.3,
+      "dongTien": 4.9,
       "luongCongNhan": {
         "in": 0.72,
         "canMang": 0.108,
@@ -1026,6 +1054,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 7.5,
+      "dongTien": 5.2,
       "luongCongNhan": {
         "in": 0.74,
         "canMang": 0.111,
@@ -1059,6 +1088,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 6.7,
+      "dongTien": 5.4,
       "luongCongNhan": {
         "in": 0.76,
         "canMang": 0.114,
@@ -1092,6 +1122,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 5.8,
+      "dongTien": 5.6,
       "luongCongNhan": {
         "in": 0.78,
         "canMang": 0.117,
@@ -1125,6 +1156,7 @@
       "taiChinh": 1.2,
       "gopMay": 0.833,
       "conNoMay": 5,
+      "dongTien": 5.8,
       "luongCongNhan": {
         "in": 0.8,
         "canMang": 0.12,
@@ -1161,6 +1193,7 @@
       "soMay": 1,
       "giaMay": 3,
       "traTruoc": 0.5,
+      "dienGiai": "Máy bồi Fengchi 1700",
       "tuDong": false,
       "tong": 3,
       "soThang": 12,
