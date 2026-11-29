@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:22:18.825Z",
+  "updatedAt": "2026-11-29T14:22:23.942Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -98,7 +98,7 @@
       "dienGiai": "Máy 67*93"
     },
     {
-      "thang": "2026-11",
+      "thang": "2027-04",
       "machineId": "m1",
       "icon": "🖨️",
       "ten": "Máy in",
@@ -1201,22 +1201,6 @@
       "nghiemThu": "2026-12"
     },
     {
-      "thang": "2026-11",
-      "machineId": "m1",
-      "icon": "🖨️",
-      "ten": "Máy in",
-      "soMay": 1,
-      "giaMay": 0,
-      "tuDong": false,
-      "tong": 0,
-      "traTruoc": 0,
-      "soThang": 12,
-      "gopThang": 0,
-      "tu": "2026-12",
-      "den": "2027-11",
-      "nghiemThu": "2026-12"
-    },
-    {
       "thang": "2027-01",
       "machineId": "m5",
       "icon": "✋",
@@ -1276,6 +1260,22 @@
       "traTruoc": 0,
       "soThang": 12,
       "gopThang": 0.417,
+      "tu": "2027-05",
+      "den": "2028-04",
+      "nghiemThu": "2027-05"
+    },
+    {
+      "thang": "2027-04",
+      "machineId": "m1",
+      "icon": "🖨️",
+      "ten": "Máy in",
+      "soMay": 1,
+      "giaMay": 0,
+      "tuDong": false,
+      "tong": 0,
+      "traTruoc": 0,
+      "soThang": 12,
+      "gopThang": 0,
       "tu": "2027-05",
       "den": "2028-04",
       "nghiemThu": "2027-05"
