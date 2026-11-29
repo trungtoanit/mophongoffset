@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:17:17.353Z",
+  "updatedAt": "2026-11-29T14:18:11.280Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -94,6 +94,14 @@
       "giaMay": 1,
       "traTruoc": 0.2,
       "dienGiai": "Máy suppo mới"
+    },
+    {
+      "thang": "2026-11",
+      "machineId": "m1",
+      "icon": "🖨️",
+      "ten": "Máy in",
+      "soMay": 1,
+      "giaMay": null
     }
   ],
   "gopCfg": {},
@@ -1167,6 +1175,21 @@
       "tong": 1,
       "soThang": 12,
       "gopThang": 0.067,
+      "tu": "2026-12",
+      "den": "2027-11"
+    },
+    {
+      "thang": "2026-11",
+      "machineId": "m1",
+      "icon": "🖨️",
+      "ten": "Máy in",
+      "soMay": 1,
+      "giaMay": 0,
+      "tuDong": false,
+      "tong": 0,
+      "traTruoc": 0,
+      "soThang": 12,
+      "gopThang": 0,
       "tu": "2026-12",
       "den": "2027-11"
     },
