@@ -24,6 +24,7 @@
     .conn button { margin: 0; padding: 4px 10px; font-size: 12px; }
     .ai { display: flex; gap: 6px; align-items: center; margin-left: auto; }
     .ai input { width: 160px; padding: 4px 6px; font-size: 12px; }
+    .ai select { padding: 3px 4px; font-size: 12px; border: 1px solid #d1d5db; border-radius: 6px; }
     .ai button:not(.link) { margin: 0; padding: 4px 10px; font-size: 12px; }
     .ai + .conn { margin-left: 8px; }
     .icon img { width: 40px; height: 40px; object-fit: contain; vertical-align: middle; }
@@ -63,6 +64,14 @@
       <div class="ai">
         <span id="aiKeyBox"><input type="password" id="aiKey" placeholder="OpenAI API key" autocomplete="off"><button type="button" id="aiKeySave">Lưu key</button></span>
         <span id="aiReady" hidden>OpenAI: đã có key · <button type="button" class="link" id="aiKeyDel">Xoá key</button></span>
+        <select id="aiModel" title="Model vẽ ảnh">
+          <option value="auto">Tự chọn model</option>
+          <option value="gpt-image-1">gpt-image-1</option>
+          <option value="gpt-image-1-mini">gpt-image-1-mini</option>
+          <option value="dall-e-3">dall-e-3</option>
+          <option value="dall-e-2">dall-e-2</option>
+          <option value="responses">Responses API (gpt-4.1-mini)</option>
+        </select>
         <button type="button" id="aiAll" title="Vẽ icon bằng OpenAI cho tất cả máy chưa có icon AI">🎨 Vẽ icon AI</button>
       </div>
       <div class="conn" id="connectBox" hidden>
@@ -97,6 +106,8 @@
     function setStatus(t, k = "") { $("status").textContent = t; $("status").title = t; $("dot").className = "dot " + k; }
     function showConnect() { $("connectBox").hidden = !!GH.token(); }
 
+    const vnd = (ty) => Math.round((+ty || 0) * 1e9).toLocaleString("vi-VN");
+    const parseVnd = (t) => (+String(t).replace(/[^\d]/g, "") || 0) / 1e9;
     const iconHtml = (m) => m.iconImg ? `<img src="${m.iconImg}" alt="${esc(m.ten)}">` : m.icon;
 
     function render() {
@@ -109,12 +120,12 @@
           </div>
           <div class="fields">
             <label>Số lượng<input type="number" min="0" step="1" data-f="soLuong" value="${m.soLuong}"></label>
-            <label>Giá / máy (tỷ)<input type="number" min="0" step="0.1" data-f="giaMay" value="${m.giaMay}"></label>
+            <label>Giá / máy (VND)<input type="text" inputmode="numeric" data-f="giaMay" value="${vnd(m.giaMay)}"></label>
           </div>
         </div>`).join("") + `<button class="add" id="add">＋ Thêm máy</button>`;
       const tong = machines.reduce((a, m) => a + (+m.soLuong || 0), 0);
       const tien = machines.reduce((a, m) => a + (+m.soLuong || 0) * (+m.giaMay || 0), 0);
-      $("sum").textContent = `${machines.length} loại máy · tổng ${fmtNum(tong)} máy · giá trị ${fmtNum(tien)} tỷ`;
+      $("sum").textContent = `${machines.length} loại máy · tổng ${fmtNum(tong)} máy · giá trị ${vnd(tien)} VND`;
     }
 
     // ---------- lưu ----------
@@ -139,9 +150,10 @@
     $("grid").addEventListener("input", (e) => {
       const f = e.target.dataset.f; if (!f) return;
       const m = machines.find(x => x.id === e.target.closest(".card").dataset.id);
-      m[f] = f === "ten" ? e.target.value : Math.max(0, +e.target.value || 0);
+      if (f === "giaMay") { const d = e.target.value.replace(/[^\d]/g, ""); e.target.value = d ? (+d).toLocaleString("vi-VN") : ""; }
+      m[f] = f === "ten" ? e.target.value : f === "giaMay" ? parseVnd(e.target.value) : Math.max(0, +e.target.value || 0);
       const tong = machines.reduce((a, x) => a + (+x.soLuong || 0), 0), tien = machines.reduce((a, x) => a + (+x.soLuong || 0) * (+x.giaMay || 0), 0);
-      $("sum").textContent = `${machines.length} loại máy · tổng ${fmtNum(tong)} máy · giá trị ${fmtNum(tien)} tỷ`;
+      $("sum").textContent = `${machines.length} loại máy · tổng ${fmtNum(tong)} máy · giá trị ${vnd(tien)} VND`;
       scheduleSave();
     });
     $("grid").addEventListener("click", (e) => {
@@ -188,27 +200,49 @@
       drawIcons(todo.length ? todo : machines);
     });
 
-    // thử lần lượt các model; báo lỗi của model chính (thường là lý do thật, vd tổ chức chưa xác minh)
-    async function generate(prompt) {
-      const attempts = [
-        { model: "gpt-image-1", prompt, size: "1024x1024", quality: "low", n: 1 },
-        { model: "gpt-image-1-mini", prompt, size: "1024x1024", quality: "low", n: 1 },
-        { model: "dall-e-3", prompt, size: "1024x1024", n: 1, response_format: "b64_json" },
-        { model: "dall-e-2", prompt, size: "256x256", n: 1, response_format: "b64_json" },
-      ];
-      const errors = [];
-      for (const body of attempts) {
-        const r = await fetch("https://api.openai.com/v1/images/generations", {
-          method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" }, body: JSON.stringify(body)
-        });
-        const j = await r.json().catch(() => ({}));
-        if (r.ok && j.data?.[0]?.b64_json) return j.data[0].b64_json;
-        const msg = j.error?.message || (r.ok ? "không nhận được ảnh" : `HTTP ${r.status}`);
-        errors.push(`${body.model}: ${msg}`);
-        if (r.status === 401) break;  // key sai → thử model khác cũng vô ích
+    // gọi OpenAI vẽ ảnh; thử lần lượt các model (hoặc model đã chọn) và gom lỗi để hiển thị
+    const IMG_API = "https://api.openai.com/v1/images/generations";
+    async function callImages(body) {
+      let r = await fetch(IMG_API, { method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      let j = await r.json().catch(() => ({}));
+      // model không nhận response_format → gửi lại không có tham số này
+      if (!r.ok && body.response_format && /response_format/i.test(j.error?.message || "")) {
+        const { response_format, ...rest } = body;
+        r = await fetch(IMG_API, { method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" }, body: JSON.stringify(rest) });
+        j = await r.json().catch(() => ({}));
       }
-      console.warn("OpenAI image errors:", errors);
-      throw new Error(errors[0] + (errors.length > 1 ? ` (đã thử ${errors.length} model)` : ""));
+      if (r.ok && j.data?.[0]?.b64_json) return j.data[0].b64_json;
+      if (r.ok && j.data?.[0]?.url) throw new Error("model chỉ trả link ảnh, không lưu được — chọn model khác");
+      throw Object.assign(new Error(j.error?.message || `HTTP ${r.status}`), { status: r.status });
+    }
+    async function callResponses(prompt) {
+      const r = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "gpt-4.1-mini", input: prompt, tools: [{ type: "image_generation", size: "1024x1024", quality: "low" }] })
+      });
+      const j = await r.json().catch(() => ({}));
+      const img = (j.output || []).find(o => o.type === "image_generation_call")?.result;
+      if (r.ok && img) return img;
+      throw Object.assign(new Error(j.error?.message || (r.ok ? "không nhận được ảnh" : `HTTP ${r.status}`)), { status: r.status });
+    }
+    const ATTEMPTS = {
+      "gpt-image-1": (p) => callImages({ model: "gpt-image-1", prompt: p, size: "1024x1024", quality: "low", n: 1 }),
+      "gpt-image-1-mini": (p) => callImages({ model: "gpt-image-1-mini", prompt: p, size: "1024x1024", quality: "low", n: 1 }),
+      "dall-e-3": (p) => callImages({ model: "dall-e-3", prompt: p, size: "1024x1024", n: 1, response_format: "b64_json" }),
+      "dall-e-2": (p) => callImages({ model: "dall-e-2", prompt: p, size: "256x256", n: 1, response_format: "b64_json" }),
+      "responses": (p) => callResponses(p),
+    };
+    let lastErrors = [];
+    async function generate(prompt) {
+      const chosen = $("aiModel").value;
+      const order = chosen === "auto" ? Object.keys(ATTEMPTS) : [chosen];
+      lastErrors = [];
+      for (const name of order) {
+        try { const b64 = await ATTEMPTS[name](prompt); localStorage.setItem("mophong_ai_model_ok", name); return b64; }
+        catch (e) { lastErrors.push(`${name}: ${e.message}`); if (e.status === 401) break; }
+      }
+      console.warn("OpenAI image errors:", lastErrors);
+      throw new Error(lastErrors.join(" | "));
     }
     function shrink(b64, size = 96) {
       return new Promise((ok, fail) => {
@@ -231,7 +265,9 @@
           m.iconImg = await shrink(await generate(prompt));
           done++; render();
         } catch (e) {
-          render(); setStatus(`Vẽ icon "${m.ten}" thất bại: ${e.message}`, "err"); break;
+          render(); setStatus(`Vẽ icon "${m.ten}" thất bại — rê chuột để xem chi tiết: ${e.message}`, "err");
+          alert(`Không vẽ được icon "${m.ten}".\n\nLỗi từ OpenAI:\n- ${lastErrors.join("\n- ")}`);
+          break;
         }
       }
       drawing = false; $("aiAll").disabled = false;
@@ -240,6 +276,8 @@
     window.canReloadBase = window.canReload;
     window.canReload = () => !drawing && window.canReloadBase();
 
+    $("aiModel").value = localStorage.getItem("mophong_ai_model") || "auto";
+    $("aiModel").addEventListener("change", () => localStorage.setItem("mophong_ai_model", $("aiModel").value));
     (async () => {
       showAi();
       showConnect();

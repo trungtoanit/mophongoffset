@@ -37,7 +37,7 @@
     thead tr.g th[colspan] { text-align: center; border-bottom: 1px solid #e5e7eb; }
     .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
     .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     th, td { padding: 7px 4px; border-bottom: 1px solid #eef0f3; text-align: right; }
     th.l, td.l { text-align: left; }
     td.muted2 { color: #6b7280; }
@@ -62,6 +62,8 @@
     td.gop { position: relative; padding-right: 24px; }
     td.gop .plus { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; margin: 0; padding: 0; border-radius: 50%; font-size: 13px; line-height: 18px; background: #2563eb; color: #fff; opacity: 0; }
     td.gop:hover .plus, td.gop .plus:focus { opacity: 1; }
+    td.gop .bico { margin-right: 2px; cursor: help; font-size: 13px; vertical-align: middle; }
+    td.gop .bico img.mi { width: 16px; height: 16px; }
     td.gop .mark { color: #2563eb; font-size: 9px; margin-right: 4px; vertical-align: middle; }
     .buypop { position: fixed; z-index: 20; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px; font-size: 12px; width: 260px; }
     .buypop .t { font-weight: 700; margin-bottom: 6px; }
@@ -74,8 +76,8 @@
     .buypop input { width: 80px; padding: 3px 5px; font-size: 12px; }
     .buypop .ok { margin: 0 0 0 auto; padding: 5px 12px; font-size: 12px; }
     img.mi { width: 20px; height: 20px; vertical-align: middle; object-fit: contain; }
-    td.cacell { text-align: left; white-space: nowrap; min-width: 118px; }
-    .free { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: #fff3d6; color: #b45309; font-size: 10px; font-weight: 700; line-height: 16px; vertical-align: middle; white-space: nowrap; }
+    td.cacell { text-align: left; white-space: nowrap; min-width: 84px; }
+    .free { display: inline-block; margin-left: 3px; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; vertical-align: middle; white-space: nowrap; }
     .hgop { font-size: 12px; font-weight: 600; color: #2563eb; }
     .dlg { border: 0; border-radius: 12px; padding: 0; box-shadow: 0 20px 60px rgba(0,0,0,.25); max-width: min(1100px, 95vw); width: 100%; }
     .dlg::backdrop { background: rgba(15,23,42,.35); }
@@ -84,6 +86,11 @@
     .dlgbody { max-height: 70vh; overflow: auto; }
     .dlg table thead th { position: sticky; top: 0; }
     .cfg.sel { width: auto; text-align: left; }
+    .cfg.vnd { width: 120px; }
+    .cfg.note { width: 170px; text-align: left; }
+    #buyRows tr.yr td { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 12px; padding: 4px 8px; text-align: left; }
+    #buyRows tr.before td { background: #fffbeb; }
+    #buyRows .tl { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2563eb; margin-right: 6px; box-shadow: 0 0 0 3px #dbeafe; }
     .cfg { width: 72px; padding: 3px 6px; font-size: 12px; text-align: right; border-radius: 5px; }
     td.tdt { color: #1e40af; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
@@ -151,7 +158,7 @@
             <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="7" class="grp">Lương công nhân</th>
             <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hQL" title="Chi phí quản lý">CPQL</th>
-            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th><th rowspan="2" class="grp">Tài chính</th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th>
+            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th><th rowspan="2" class="grp">Tài chính</th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th>
           </tr>
           <tr><th class="grp" id="hIn">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th></tr>
         </thead>
@@ -164,7 +171,7 @@
       <div class="dlghead"><b>Lịch sử mua máy</b><span class="muted2">Trả trước tính vào tháng mua, phần còn lại trả chậm đều trong các tháng kế tiếp. Sửa ô rồi Enter.</span><button type="button" id="addBuy" class="addbuy">＋ Thêm máy</button><button type="button" class="link" id="closeBuy">Đóng ✕</button></div>
       <div class="dlgbody">
       <table>
-        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l">Loại máy</th><th>Số máy</th><th>Giá / máy</th><th>Tổng tiền</th><th>Trả trước (tỷ)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th></tr></thead>
+        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l">Loại máy</th><th class="l">Diễn giải</th><th>Số máy</th><th>Giá / máy (VND)</th><th>Tổng tiền</th><th>Trả trước (VND)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th><th></th></tr></thead>
         <tbody id="buyRows"></tbody>
       </table>
       </div>
@@ -231,7 +238,7 @@
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen + r.quanLy;
         r.conLai = r.doanhThu - r.tongChiPhi;
         r.taiChinh = tc;
-        r.gopMay = 0;
+        r.gopMay = 0; r.conNoMay = 0; r.muaThang = [];
         return r;
       });
       // mua máy: tháng nào số máy tăng so với tháng trước → mua thêm; góp đều trong N tháng kế tiếp
@@ -239,27 +246,43 @@
       purchases = [];
       const traTruocMay = num("tratruoc");
       // trả trước ngay tháng mua, phần còn lại trả chậm đều trong soThang tháng kế tiếp
-      const addPurchase = (i, p) => {
+      const rowOf = Object.fromEntries(rows.map(r => [r.thang, r]));  // tháng → dòng (tháng mua có thể trước bảng)
+      const addPurchase = (p) => {
         p.tong = p.soMay * p.giaMay;
         p.traTruoc = Math.min(p.tong, Math.max(0, p.traTruoc ?? traTruocMay * p.soMay));
         p.soThang = Math.max(1, Math.round(p.soThang ?? N));
         p.gopThang = (p.tong - p.traTruoc) / p.soThang; p.tu = null; p.den = null;
-        rows[i].gopMay += p.traTruoc;
-        for (let k = i + 1; k <= i + p.soThang; k++) {
-          const d = new Date(+p.thang.slice(0, 4), +p.thang.slice(5) - 1 + (k - i), 1);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        if (rowOf[p.thang]) rowOf[p.thang].gopMay += p.traTruoc;
+        for (let k = 1; k <= p.soThang; k++) {
+          const key = addMonth(p.thang, k);
           p.tu ??= key; p.den = key;
-          if (rows[k]) rows[k].gopMay += p.gopThang;
+          if (rowOf[key]) rowOf[key].gopMay += p.gopThang;
         }
         purchases.push(p);
       };
       rows.forEach((r, i) => {
         const them = i ? r.soMayIn - rows[i - 1].soMayIn : 0;
-        if (them > 0) addPurchase(i, { thang: r.thang, icon: "🖨️", ten: "Máy in", tuDong: true, soMay: them, giaMay: gia, ...(gopCfg[r.thang] || {}) });
-        // máy mua thêm (bấm + ở cột Góp máy)
-        muaThem.forEach((m, j) => { if (m.thang === r.thang) addPurchase(i, { ...m, idx: j, tuDong: false }); });
+        if (them > 0) addPurchase({ thang: r.thang, icon: "🖨️", ten: "Máy in", tuDong: true, soMay: them, giaMay: gia, ...(gopCfg[r.thang] || {}) });
+      });
+      // máy mua thêm (nút + ở cột Góp máy / nút Thêm máy) — mọi tháng từ 01/2026
+      muaThem.forEach((m, j) => addPurchase({ ...m, idx: j, tuDong: false }));
+      // timeline: sắp theo tháng mua, máy tự động trước
+      purchases.sort((a, b) => a.thang.localeCompare(b.thang) || (b.tuDong - a.tuDong));
+      // máy mua trong tháng + tổng tiền còn phải góp (sau khi trả tháng đó)
+      purchases.forEach(p => { if (rowOf[p.thang]) rowOf[p.thang].muaThang.push(p); });
+      rows.forEach(r => {
+        r.conNoMay = purchases.reduce((sum, p) => {
+          if (r.thang < p.thang) return sum;                     // chưa mua
+          let paid = 0; while (paid < p.soThang && addMonth(p.thang, paid + 1) <= r.thang) paid++;
+          return sum + Math.max(0, p.tong - p.traTruoc - p.gopThang * paid);
+        }, 0);
       });
     }
+
+    const addMonth = (key, n) => { const d = new Date(+key.slice(0, 4), +key.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+    const BUY_FROM = "2026-01";  // tháng mua máy sớm nhất cho chọn
+    const vnd = (ty) => Math.round((+ty || 0) * 1e9).toLocaleString("vi-VN");
+    const parseVnd = (t) => (+String(t).replace(/[^\d]/g, "") || 0) / 1e9;
 
     // ---------- hiển thị ----------
     function render() {
@@ -277,10 +300,10 @@
         return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
           <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
           <td class="b">${fmt(r.doanhThu)}</td><td>${fmt(r.doanhThuF)}</td><td class="b tdt">${fmt(r.tongDoanhThu)}</td><td title="${r.mayChay} máy chạy + ${r.mayDuPhong} dự phòng">${r.soMayIn} <span class="muted2" style="font-size:11px">(${r.mayChay}+${r.mayDuPhong})</span></td>
-          <td class="cacell"><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng">${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">trống ${r.caTrong}</span>` : ""}</td>
+          <td class="cacell"><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng">${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">!${r.caTrong}</span>` : ""}</td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="b">${fmt(r.chenhLechF)}</td><td class="b tdt">${fmt(r.tongChenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
-          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${muaThem.some(m => m.thang === r.thang) ? '<span class="mark" title="Có máy mua thêm tháng này">●</span>' : ""}${fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td></tr>`;
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" title="${esc(buyTip(p))}">${iconOf(p)}</span>`).join("")}${fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td></tr>`;
       }).join("");
       renderFoot();
     }
@@ -292,24 +315,39 @@
       const m = machineList.find(x => x.id === p.machineId) || (p.tuDong && machineList.find(x => x.ten === "Máy in"));
       return m?.iconImg ? `<img src="${m.iconImg}" alt="" class="mi">` : (m?.icon || p.icon || "");
     }
+    // chi tiết máy khi rê chuột lên icon
+    const buyTip = (p) => [
+      `${p.ten}${p.tuDong ? " (tự động)" : ""} — mua ${mmyy(p.thang)}`,
+      p.dienGiai ? `Diễn giải: ${p.dienGiai}` : null,
+      `Số máy: ${p.soMay} × ${vnd(p.giaMay)} đ = ${vnd(p.tong)} đ`,
+      `Trả trước: ${vnd(p.traTruoc)} đ`,
+      `Trả chậm: ${p.soThang} tháng × ${vnd(p.gopThang)} đ (${mmyy(p.tu)} – ${mmyy(p.den)})`,
+    ].filter(Boolean).join("\n");
     function renderPurchases() {
       const last = rows.at(-1)?.thang;
-      const months = rows.map(r => r.thang);
+      const months = []; for (let m = BUY_FROM; last && m <= last; m = addMonth(m, 1)) months.push(m);
       const types = machineList.length ? machineList : [{ id: "m1", icon: "🖨️", ten: "Máy in" }];
+      let prevYear = null;
       $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => {
         const k = p.tuDong ? "auto:" + p.thang : "m:" + p.idx;
-        const num = (f, v, step = 0.1, min = 0) => `<input class="cfg" type="number" min="${min}" step="${step}" data-f="${f}" data-k="${k}" value="${v}">`;
+        const num = (f, v, step = 1, min = 0) => `<input class="cfg" type="number" min="${min}" step="${step}" data-f="${f}" data-k="${k}" value="${v}">`;
+        const money = (f, ty) => `<input class="cfg vnd" type="text" inputmode="numeric" data-f="${f}" data-k="${k}" value="${vnd(ty)}" title="${fmt(ty)}">`;
         const thang = p.tuDong ? mmyy(p.thang)
           : `<select class="cfg sel" data-f="thang" data-k="${k}">${months.map(m => `<option value="${m}"${m === p.thang ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
         const loai = p.tuDong ? `${iconOf(p)} ${esc(p.ten)} <span class="muted2">(tự động)</span>`
           : `${iconOf(p)} <select class="cfg sel" data-f="machineId" data-k="${k}">${types.map(m => `<option value="${m.id}"${m.id === p.machineId ? " selected" : ""}>${esc(m.ten)}</option>`).join("")}</select>`;
-        return `<tr><td class="l muted2">${i + 1}</td><td class="l">${thang}</td><td class="l">${loai}</td>
+        const year = p.thang.slice(0, 4), yearRow = year !== prevYear ? `<tr class="yr"><td colspan="12">Năm ${year}</td></tr>` : "";
+        prevYear = year;
+        const truoc = rows[0] && p.thang < rows[0].thang;
+        return `${yearRow}<tr${truoc ? ' class="before" title="Mua trước tháng đầu của bảng"' : ""}><td class="l muted2"><span class="tl"></span>${i + 1}</td><td class="l">${thang}</td><td class="l">${loai}</td>
+          <td class="l"><input class="cfg note" type="text" data-f="dienGiai" data-k="${k}" value="${esc(p.dienGiai || "")}" placeholder="vd: Heidelberg SM 102"></td>
           <td>${p.tuDong ? `<span title="Tự tính từ số ca in">${p.soMay}</span>` : num("soMay", p.soMay, 1, 1)}</td>
-          <td>${num("giaMay", +p.giaMay.toFixed(3))}</td><td class="b">${fmt(p.tong)}</td>
-          <td>${num("traTruoc", +p.traTruoc.toFixed(3))}</td><td>${num("soThang", p.soThang, 1, 1)}</td>
+          <td>${money("giaMay", p.giaMay)}</td><td class="b">${fmt(p.tong)}</td>
+          <td>${money("traTruoc", p.traTruoc)}</td><td>${num("soThang", p.soThang, 1, 1)}</td>
           <td>${fmt(p.gopThang)}</td>
-          <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}${p.tuDong ? "" : ` <button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`;
-      }).join("") : `<tr><td class="l muted2" colspan="10">Chưa có lần mua máy nào</td></tr>`;
+          <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}</td>
+          <td>${p.tuDong ? "" : `<button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`;
+      }).join("") : `<tr><td class="l muted2" colspan="12">Chưa có lần mua máy nào</td></tr>`;
     }
 
     function renderFoot() {
@@ -318,7 +356,7 @@
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td><td>${fmt(s.dtf)}</td><td>${fmt(s.tdt)}</td>
         <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td>${fmt(s.clf)}</td><td>${fmt(s.tcl)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.vc)}</td><td>${fmt(s.ql)}</td>
-        <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td></tr>`;
+        <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td><td>${fmt(rows.at(-1)?.conNoMay || 0)}</td></tr>`;
       renderPurchases();
       const bad = rows.filter(r => !caValid(r.soCaIn));
       $("caWarn").hidden = !bad.length;
@@ -349,7 +387,7 @@
     const headers = () => ({ Accept: "application/vnd.github+json", ...(token() ? { Authorization: `Bearer ${token()}` } : {}) });
 
     function buildJson() {
-      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), doanhThuF: r1(r.doanhThuF), tongDoanhThu: r1(r.tongDoanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), chenhLechF: r1(r.chenhLechF), tongChenhLech: r1(r.tongChenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
+      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), doanhThuF: r1(r.doanhThuF), tongDoanhThu: r1(r.tongDoanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), chenhLechF: r1(r.chenhLechF), tongChenhLech: r1(r.tongChenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), conNoMay: r1(r.conNoMay), muaThang: undefined, taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
       return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, muaThem, gopCfg, rows: rows.map(round), muaMay: purchases.map(p => ({ ...p, idx: undefined, giaMay: r1(p.giaMay), tong: r1(p.tong), gopThang: r1(p.gopThang) })) }, null, 2) + "\n";
     }
 
@@ -456,7 +494,7 @@
       pop.innerHTML = `<div class="t">Mua máy tháng ${mmyy(thang)}</div>
         <div class="types">${list.map((m, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'}><b>${m.iconImg ? `<img src="${m.iconImg}" alt="" style="width:24px;height:24px">` : m.icon}</b>${esc(m.ten)}</button>`).join("")}</div>
         <div class="row"><label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
-          <label>Giá/máy (tỷ)<input type="number" id="bGia" min="0" step="0.1" value="${+chon.giaMay || num("giamay")}"></label>
+          <label>Giá/máy (VND)<input type="text" inputmode="numeric" id="bGia" value="${vnd(+chon.giaMay || num("giamay"))}" style="width:120px"></label>
           <button type="button" class="ok" id="bOk">Thêm</button></div>`;
       document.body.appendChild(pop);
       const b = btn.getBoundingClientRect();
@@ -465,9 +503,9 @@
       pop.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const t = ev.target.closest("[data-i]");
-        if (t) { chon = list[+t.dataset.i]; pop.querySelectorAll(".types button").forEach(x => x.classList.toggle("on", x === t)); if (+chon.giaMay) pop.querySelector("#bGia").value = chon.giaMay; }
+        if (t) { chon = list[+t.dataset.i]; pop.querySelectorAll(".types button").forEach(x => x.classList.toggle("on", x === t)); if (+chon.giaMay) pop.querySelector("#bGia").value = vnd(chon.giaMay); }
         if (ev.target.id === "bOk") {
-          const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = Math.max(0, +pop.querySelector("#bGia").value || 0);
+          const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = parseVnd(pop.querySelector("#bGia").value);
           muaThem.push({ thang, machineId: chon.id, icon: chon.icon, ten: chon.ten, soMay: so, giaMay: giaM });
           closeBuy(); render(); scheduleSave();
         }
@@ -479,18 +517,23 @@
     $("addBuy").addEventListener("click", () => {
       const t = machineList[0] || { id: "m1", icon: "🖨️", ten: "Máy in", giaMay: 0 };
       const now = new Date(), nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      const thang = rows.some(r => r.thang === nowKey) ? nowKey : rows[0].thang;
+      const thang = nowKey >= BUY_FROM && nowKey <= rows.at(-1).thang ? nowKey : rows[0].thang;
       muaThem.push({ thang, machineId: t.id, icon: t.icon, ten: t.ten, soMay: 1, giaMay: +t.giaMay || num("giamay") });
       render(); scheduleSave();
       $("buyDlg").querySelector(".dlgbody").scrollTop = 1e6;
     });
     $("buyDlg").addEventListener("click", (e) => { if (e.target === $("buyDlg")) $("buyDlg").close(); });
+    $("buyRows").addEventListener("input", (e) => {
+      const el = e.target; if (!el.classList.contains("vnd")) return;
+      const digits = el.value.replace(/[^\d]/g, ""); el.value = digits ? (+digits).toLocaleString("vi-VN") : "";
+    });
     $("buyRows").addEventListener("change", (e) => {
       const el = e.target; if (!el.classList.contains("cfg")) return;
       const [kind, id] = el.dataset.k.split(/:(.+)/), f = el.dataset.f;
       let v = el.value;
       if (f === "soThang" || f === "soMay") v = Math.max(1, Math.round(+v || 1));
-      else if (f === "giaMay" || f === "traTruoc") v = Math.max(0, +v || 0);
+      else if (f === "giaMay" || f === "traTruoc") v = el.classList.contains("vnd") ? parseVnd(v) : Math.max(0, +v || 0);
+      else if (f === "dienGiai") v = v.trim();
       if (kind === "auto") gopCfg[id] = { ...(gopCfg[id] || {}), [f]: v };
       else if (muaThem[+id]) {
         const m = muaThem[+id];
