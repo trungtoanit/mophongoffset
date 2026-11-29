@@ -87,6 +87,11 @@
     .dlg table thead th { position: sticky; top: 0; }
     .cfg.sel { width: auto; text-align: left; }
     .cfg.vnd { width: 120px; }
+    .chartbox { position: relative; padding: 10px 16px 4px; border-bottom: 1px solid #e5e7eb; }
+    .ctitle { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .ctitle .muted2 { font-weight: 400; font-size: 12px; }
+    #buyChart { width: 100%; height: auto; display: block; }
+    .ctip { position: absolute; transform: translate(-50%, -100%); background: #1d2330; color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 3; }
     .cfg.note { width: 170px; text-align: left; }
     #buyRows tr.yr td { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 12px; padding: 4px 8px; text-align: left; }
     #buyRows tr.before td { background: #fffbeb; }
@@ -170,6 +175,7 @@
     <dialog id="buyDlg" class="dlg">
       <div class="dlghead"><b>Lịch sử mua máy</b><span class="muted2">Trả trước tính vào tháng mua, phần còn lại trả chậm đều trong các tháng kế tiếp. Sửa ô rồi Enter.</span><button type="button" id="addBuy" class="addbuy">＋ Thêm máy</button><button type="button" class="link" id="closeBuy">Đóng ✕</button></div>
       <div class="dlgbody">
+      <div class="chartbox"><div class="ctitle">Tiền góp máy mỗi tháng <span class="muted2" id="chartSum"></span></div><svg id="buyChart" role="img" aria-label="Biểu đồ cột tiền góp máy mỗi tháng"></svg><div id="chartTip" class="ctip" hidden></div></div>
       <table>
         <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l">Loại máy</th><th class="l">Diễn giải</th><th>Số máy</th><th>Giá / máy (VND)</th><th>Tổng tiền</th><th>Trả trước (VND)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th><th></th></tr></thead>
         <tbody id="buyRows"></tbody>
@@ -323,7 +329,53 @@
       `Trả trước: ${vnd(p.traTruoc)} đ`,
       `Trả chậm: ${p.soThang} tháng × ${vnd(p.gopThang)} đ (${mmyy(p.tu)} – ${mmyy(p.den)})`,
     ].filter(Boolean).join("\n");
+    // biểu đồ cột: tiền góp máy mỗi tháng (trả trước + trả chậm), từ lần mua đầu đến kỳ góp cuối
+    function renderBuyChart() {
+      const svg = $("buyChart"), NS = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+      if (!purchases.length) { $("chartSum").textContent = "— chưa có lần mua máy"; svg.setAttribute("viewBox", "0 0 1000 20"); return; }
+      const pay = {};
+      purchases.forEach(p => {
+        pay[p.thang] = (pay[p.thang] || 0) + p.traTruoc;
+        for (let k = 1; k <= p.soThang; k++) { const m = addMonth(p.thang, k); pay[m] = (pay[m] || 0) + p.gopThang; }
+      });
+      const keys = Object.keys(pay).sort(), months = [];
+      for (let m = keys[0]; m <= keys.at(-1); m = addMonth(m, 1)) months.push(m);
+      const vals = months.map(m => pay[m] || 0), max = Math.max(...vals), total = vals.reduce((a, b) => a + b, 0);
+      $("chartSum").textContent = `· ${months.length} tháng · tổng ${fmt(total)} · cao nhất ${fmt(max)}`;
+      const W = 1000, H = 220, L = 52, R = 8, T = 14, B = 26, pw = W - L - R, ph = H - T - B;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const step = Math.pow(10, Math.floor(Math.log10(max || 1))), top = Math.ceil((max || 1) / step) * step;
+      const y = v => T + ph - v / top * ph, slot = pw / months.length, bw = Math.max(2, slot - 2);
+      const el = (tag, a, parent = svg) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+      for (let i = 0; i <= 4; i++) {
+        const v = top / 4 * i;
+        el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#eef0f3" });
+        el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "#6b7280" }).textContent = fmt(v);
+      }
+      const now = new Date(), nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const every = Math.ceil(months.length / 18), tip = $("chartTip"), box = svg.parentElement;
+      months.forEach((m, i) => {
+        const v = vals[i], x = L + i * slot + (slot - bw) / 2, t = y(v), h = T + ph - t, r = Math.min(4, bw / 2, h);
+        if (v > 0) el("path", { d: `M${x},${T + ph}V${t + r}Q${x},${t} ${x + r},${t}H${x + bw - r}Q${x + bw},${t} ${x + bw},${t + r}V${T + ph}Z`, fill: m === nowKey ? "#f59e0b" : "#2563eb", class: "cbar", "data-i": i });
+        if (i % every === 0) el("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "#6b7280" }).textContent = mmyy(m);
+        const hit = el("rect", { x: L + i * slot, y: T, width: slot, height: ph, fill: "transparent" });
+        hit.addEventListener("mouseenter", () => {
+          const buys = purchases.filter(p => p.thang === m).map(p => `${p.ten} ×${p.soMay}`);
+          tip.innerHTML = `<b>${mmyy(m)}</b> · ${fmt(v)}${buys.length ? `<br>Mua: ${esc(buys.join(", "))}` : ""}`;
+          const s = svg.getBoundingClientRect().width / W;
+          tip.style.left = (svg.offsetLeft + (x + bw / 2) * s) + "px"; tip.style.top = (svg.offsetTop + t * s - 6) + "px"; tip.hidden = false;
+          svg.querySelectorAll(".cbar").forEach(b => b.style.opacity = +b.dataset.i === i ? 1 : .55);
+        });
+        hit.addEventListener("mouseleave", () => { tip.hidden = true; svg.querySelectorAll(".cbar").forEach(b => b.style.opacity = 1); });
+      });
+      // nhãn trực tiếp cho tháng cao nhất
+      const iMax = vals.indexOf(max), xm = L + iMax * slot + slot / 2;
+      el("text", { x: xm, y: y(max) - 4, "text-anchor": "middle", "font-size": 11, "font-weight": 700, fill: "#1d2330" }).textContent = fmt(max);
+    }
+
     function renderPurchases() {
+      renderBuyChart();
       const last = rows.at(-1)?.thang;
       const months = []; for (let m = BUY_FROM; last && m <= last; m = addMonth(m, 1)) months.push(m);
       const types = machineList.length ? machineList : [{ id: "m1", icon: "🖨️", ten: "Máy in" }];
