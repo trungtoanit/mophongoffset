@@ -18,7 +18,7 @@
     .ttl { margin: 0 6px 0 0; font-size: 18px; color: #1d2330; white-space: nowrap; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; flex: none; }
     .dot.ok { background: #16a34a; } .dot.busy { background: #f59e0b; } .dot.err { background: #dc2626; }
-    .stat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
     .conn { display: flex; gap: 6px; align-items: center; margin-left: auto; }
     .conn input { width: 180px; padding: 4px 6px; font-size: 12px; }
     .conn button { margin: 0; padding: 4px 10px; font-size: 12px; }
@@ -94,7 +94,7 @@
     let machines = [];
     const fmtNum = (n) => (+n || 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
     const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    function setStatus(t, k = "") { $("status").textContent = t; $("dot").className = "dot " + k; }
+    function setStatus(t, k = "") { $("status").textContent = t; $("status").title = t; $("dot").className = "dot " + k; }
     function showConnect() { $("connectBox").hidden = !!GH.token(); }
 
     const iconHtml = (m) => m.iconImg ? `<img src="${m.iconImg}" alt="${esc(m.ten)}">` : m.icon;
@@ -188,15 +188,27 @@
       drawIcons(todo.length ? todo : machines);
     });
 
+    // thử lần lượt các model; báo lỗi của model chính (thường là lý do thật, vd tổ chức chưa xác minh)
     async function generate(prompt) {
-      const call = (body) => fetch("https://api.openai.com/v1/images/generations", {
-        method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" }, body: JSON.stringify(body)
-      }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || `OpenAI ${r.status}`); return j.data[0].b64_json; });
-      try { return await call({ model: "gpt-image-1", prompt, size: "1024x1024", quality: "low", background: "transparent", n: 1 }); }
-      catch (e) {
-        if (!/model|organization|verify/i.test(e.message)) throw e;
-        return call({ model: "dall-e-3", prompt, size: "1024x1024", response_format: "b64_json", n: 1 });  // dự phòng
+      const attempts = [
+        { model: "gpt-image-1", prompt, size: "1024x1024", quality: "low", n: 1 },
+        { model: "gpt-image-1-mini", prompt, size: "1024x1024", quality: "low", n: 1 },
+        { model: "dall-e-3", prompt, size: "1024x1024", n: 1, response_format: "b64_json" },
+        { model: "dall-e-2", prompt, size: "256x256", n: 1, response_format: "b64_json" },
+      ];
+      const errors = [];
+      for (const body of attempts) {
+        const r = await fetch("https://api.openai.com/v1/images/generations", {
+          method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" }, body: JSON.stringify(body)
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.data?.[0]?.b64_json) return j.data[0].b64_json;
+        const msg = j.error?.message || (r.ok ? "không nhận được ảnh" : `HTTP ${r.status}`);
+        errors.push(`${body.model}: ${msg}`);
+        if (r.status === 401) break;  // key sai → thử model khác cũng vô ích
       }
+      console.warn("OpenAI image errors:", errors);
+      throw new Error(errors[0] + (errors.length > 1 ? ` (đã thử ${errors.length} model)` : ""));
     }
     function shrink(b64, size = 96) {
       return new Promise((ok, fail) => {
