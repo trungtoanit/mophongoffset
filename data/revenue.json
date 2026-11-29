@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:08:40.979Z",
+  "updatedAt": "2026-11-29T14:08:48.726Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -52,7 +52,8 @@
       "icon": "🖨️",
       "ten": "Máy in",
       "soMay": 1,
-      "giaMay": 3
+      "giaMay": 3,
+      "traTruoc": 0.5
     },
     {
       "thang": "2026-05",
@@ -88,8 +89,8 @@
       "tongChiPhi": 8.7,
       "conLai": 1.3,
       "taiChinh": 1.2,
-      "gopMay": 0.5,
-      "conNoMay": 2.7,
+      "gopMay": 0.458,
+      "conNoMay": 2.5,
       "luongCongNhan": {
         "in": 0.21,
         "canMang": 0.03,
@@ -121,8 +122,8 @@
       "tongChiPhi": 9.4,
       "conLai": 1.6,
       "taiChinh": 1.2,
-      "gopMay": 0.518,
-      "conNoMay": 2.2,
+      "gopMay": 0.476,
+      "conNoMay": 2,
       "luongCongNhan": {
         "in": 0.22,
         "canMang": 0.033,
@@ -154,8 +155,8 @@
       "tongChiPhi": 10.2,
       "conLai": 1.8,
       "taiChinh": 1.2,
-      "gopMay": 0.518,
-      "conNoMay": 1.7,
+      "gopMay": 0.476,
+      "conNoMay": 1.5,
       "luongCongNhan": {
         "in": 0.24,
         "canMang": 0.036,
@@ -187,8 +188,8 @@
       "tongChiPhi": 11,
       "conLai": 2,
       "taiChinh": 1.2,
-      "gopMay": 0.518,
-      "conNoMay": 11.2,
+      "gopMay": 0.476,
+      "conNoMay": 11,
       "luongCongNhan": {
         "in": 0.26,
         "canMang": 0.039,
@@ -220,8 +221,8 @@
       "tongChiPhi": 11.8,
       "conLai": 2.2,
       "taiChinh": 1.2,
-      "gopMay": 1.4,
-      "conNoMay": 9.8,
+      "gopMay": 1.3,
+      "conNoMay": 9.7,
       "luongCongNhan": {
         "in": 0.28,
         "canMang": 0.042,
@@ -1113,11 +1114,11 @@
       "ten": "Máy in",
       "soMay": 1,
       "giaMay": 3,
+      "traTruoc": 0.5,
       "tuDong": false,
       "tong": 3,
-      "traTruoc": 0,
       "soThang": 12,
-      "gopThang": 0.25,
+      "gopThang": 0.208,
       "tu": "2026-08",
       "den": "2027-07"
     },
