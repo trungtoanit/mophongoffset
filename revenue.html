@@ -10,11 +10,21 @@
   <style>
     nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
     .content { max-width: 1200px; }
-    fieldset { border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; margin: 0 0 14px; padding: 10px 16px 14px; }
-    legend { font-size: 13px; font-weight: 700; color: #6b7280; padding: 0 6px; }
-    .toolbar { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; }
-    .toolbar label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; }
-    .toolbar input { width: 130px; }
+    .bar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12px; color: #6b7280; }
+    .setwrap { position: relative; }
+    .gear { margin: 0; width: 28px; height: 28px; padding: 0; font-size: 16px; line-height: 1; background: #fff; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; }
+    .gear:hover, .gear[aria-expanded="true"] { background: #eef4ff; border-color: #2563eb; }
+    .pop { position: absolute; z-index: 10; top: 32px; left: 0; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px; width: max-content; }
+    .pop .grid { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 8px; }
+    .pop label { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; font-weight: 600; color: #6b7280; }
+    .pop input { width: 72px; padding: 3px 5px; font-size: 12px; border-radius: 5px; }
+    .pop input[type=month] { width: 128px; }
+    .pop .gh { display: flex; gap: 6px; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #f0f1f3; font-size: 11px; }
+    .pop .gh input { width: 150px; }
+    .pop .gh button:not(.link) { margin: 0; padding: 3px 8px; font-size: 11px; border-radius: 5px; }
+    .pop .gh a { color: #2563eb; }
+    .pop .link { font-size: 11px; }
+    .pop [hidden] { display: none; }
     .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
     .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -29,6 +39,11 @@
     .b { font-weight: 600; }
     tbody tr.now, tbody tr.now:hover { background: #fff7d6; font-weight: 700; box-shadow: inset 4px 0 0 #f59e0b; }
     tbody tr.now td { color: #1d2330; }
+    .ca { width: 64px; padding: 4px 6px; text-align: right; font: inherit; border: 1px solid #d1d5db; border-radius: 6px; }
+    .ca.bad { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
+    .warn { color: #dc2626; font-size: 13px; margin: 0 0 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; }
+    .dot.ok { background: #16a34a; } .dot.busy { background: #f59e0b; } .dot.err { background: #dc2626; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
   </style>
 </head>
@@ -41,34 +56,41 @@
     <h1>Doanh thu Offset</h1>
     <p class="muted">Doanh thu tăng đều mỗi tháng · đơn vị: tỷ đồng</p>
 
-    <fieldset>
-      <legend>Doanh thu</legend>
-      <div class="toolbar">
-        <label>Tháng bắt đầu <input type="month" id="start"></label>
-        <label>Từ (tỷ) <input type="number" id="from" min="0" step="1"></label>
-        <label>Đến (tỷ) <input type="number" id="to" min="0" step="1"></label>
-        <label>Bước nhảy / tháng (tỷ) <input type="number" id="step" min="0.1" step="0.1"></label>
-        <label>DT 1 máy in (tỷ / tháng) <input type="number" id="dtmay" min="0.1" step="0.5"></label>
+    <div class="bar">
+      <div class="setwrap">
+        <button type="button" id="gear" class="gear" title="Cài đặt" aria-expanded="false">⚙</button>
+        <div id="settings" class="pop" hidden>
+          <div class="grid">
+            <label>Bắt đầu<input type="month" id="start"></label>
+            <label>Từ (tỷ)<input type="number" id="from" min="0" step="1"></label>
+            <label>Đến (tỷ)<input type="number" id="to" min="0" step="1"></label>
+            <label>Bước/tháng<input type="number" id="step" min="0.1" step="0.1"></label>
+            <label>DT/máy<input type="number" id="dtmay" min="0.1" step="0.5"></label>
+            <label>NVL %<input type="number" id="nvl" min="0" step="0.5"></label>
+            <label>MB (tỷ)<input type="number" id="matbang" min="0" step="0.05"></label>
+            <label>VC %<input type="number" id="vanchuyen" min="0" step="0.5"></label>
+          </div>
+          <div class="gh" id="connectBox" hidden>
+            <input type="password" id="token" placeholder="GitHub token" autocomplete="off">
+            <button type="button" id="connect">Kết nối</button>
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Tạo token</a>
+          </div>
+          <div class="gh" id="connectedBox" hidden>GitHub: đã kết nối · <button type="button" class="link" id="disconnect">Ngắt</button></div>
+          <div class="gh"><button type="button" class="link" id="reset">Khôi phục mặc định</button></div>
+        </div>
       </div>
-    </fieldset>
-    <fieldset>
-      <legend>Chi phí</legend>
-      <div class="toolbar">
-        <label>NVL – tem, sóng, màng (% DT) <input type="number" id="nvl" min="0" step="0.5"></label>
-        <label>Mặt bằng (tỷ / tháng) <input type="number" id="matbang" min="0" step="0.05"></label>
-        <label>Vận chuyển (% DT) <input type="number" id="vanchuyen" min="0" step="0.5"></label>
-        <button type="button" class="link" id="reset" style="margin-bottom:10px">Khôi phục mặc định</button>
-      </div>
-    </fieldset>
-    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). DT 1 máy in đang là số tạm tính — sửa ở ô trên, bảng tự tính lại và lưu trên trình duyệt này.</p>
+      <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
+    </div>
+    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in).</p>
+    <p class="warn" id="caWarn" hidden></p>
 
     <div class="panel">
       <table>
         <thead>
           <tr>
-            <th class="l">STT</th><th class="l">Tháng</th><th>Doanh thu</th><th>Số máy in</th>
+            <th class="l">STT</th><th class="l">Tháng</th><th>Doanh thu</th><th>Số máy in</th><th>Số ca in</th>
             <th class="grp" id="hNVL">NVL</th>
-            <th class="grp">Mặt bằng</th><th id="hVC">Vận chuyển</th>
+            <th class="grp">Mặt bằng</th><th id="hVC" title="Vận chuyển">VC</th>
             <th class="grp">Tổng chi phí</th><th>Còn lại</th>
           </tr>
         </thead>
@@ -81,58 +103,176 @@
   <script>
     document.getElementById("user").textContent = currentUser();
     const $ = (id) => document.getElementById(id);
+    const r1 = (n) => Math.round(n * 10) / 10;
     const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3 };
-    const KEYS = Object.keys(DEFAULTS), STORE = "mophong_revenue_settings_v3";
+    const KEYS = Object.keys(DEFAULTS);
+    const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
+    const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
 
-    function load() {
-      let s = {};
-      try { s = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
-      KEYS.forEach(k => $(k).value = s[k] ?? DEFAULTS[k]);
-    }
+    let caIn = {};      // số ca in nhập tay theo tháng: { "2027-01": 3 }
+    let rows = [];      // dữ liệu đã tính, ghi ra JSON
+    let sha = null;     // sha hiện tại của file trên GitHub
+
+    // ---------- trạng thái ----------
+    function setStatus(text, kind = "") { $("status").textContent = text; $("dot").className = "dot " + kind; }
+    const token = () => localStorage.getItem(TOKEN_KEY);
+    function showConnect() { $("connectBox").hidden = !!token(); $("connectedBox").hidden = !token(); }
+
+    // ---------- tính toán ----------
     const num = (id) => Math.max(0, +$(id).value || 0);
+    const settings = () => Object.fromEntries(KEYS.map(k => [k, k === "start" ? $(k).value || DEFAULTS.start : +$(k).value]));
+    const caValid = (ca, may) => Number.isInteger(ca) && ca >= 0 && (ca < 2 * may || (may === 0 && ca === 0));
 
-    function render() {
-      localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(KEYS.map(k => [k, $(k).value]))));
+    function compute() {
       const [y, m] = ($("start").value || DEFAULTS.start).split("-").map(Number);
       const from = +$("from").value, to = +$("to").value, step = Math.abs(+$("step").value) || 1;
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
-      const p = { nvl: num("nvl") / 100, vc: num("vanchuyen") / 100 };
-      const mb = num("matbang"), dtmay = num("dtmay") || 1;
-      $("hNVL").textContent = `NVL ${$("nvl").value || 0}% (tem, sóng, màng)`;
-      $("hVC").textContent = `Vận chuyển ${$("vanchuyen").value || 0}%`;
-
-      const sum = { dt: 0, nvl: 0, mb: 0, vc: 0, cp: 0, con: 0 };
-      let html = "";
-      const today = new Date();
-      for (let i = 0; i < n; i++) {
+      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), dtmay = num("dtmay") || 1;
+      rows = Array.from({ length: n }, (_, i) => {
         const d = new Date(y, m - 1 + i, 1);
-        const dt = from + dir * step * i;
-        const r = { dt, may: Math.ceil(dt / dtmay - 1e-9), nvl: dt * p.nvl, mb, vc: dt * p.vc };
-        r.cp = r.nvl + r.mb + r.vc;
-        r.con = r.dt - r.cp;
-        for (const k in sum) sum[k] += r[k];
-        const isNow = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
-        html += row(`<td class="l muted2">${i + 1}</td><td class="l">${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>`, r, isNow);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const dt = from + dir * step * i, may = Math.ceil(dt / dtmay - 1e-9);
+        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: caIn[key] ?? may, nvl: dt * nvl, matBang: mb, vanChuyen: dt * vc };
+        r.tongChiPhi = r.nvl + r.matBang + r.vanChuyen;
+        r.conLai = r.doanhThu - r.tongChiPhi;
+        return r;
+      });
+    }
+
+    // ---------- hiển thị ----------
+    function render() {
+      compute();
+      $("hNVL").textContent = `NVL ${$("nvl").value || 0}%`; $("hNVL").title = "NVL: tem, sóng, màng";
+      $("hVC").textContent = `VC(${$("vanchuyen").value || 0}%)`;
+      const today = new Date(), nowKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+      $("rows").innerHTML = rows.map((r, i) => {
+        const [yy, mm] = r.thang.split("-"), isNow = r.thang === nowKey, bad = !caValid(r.soCaIn, r.soMayIn);
+        return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
+          <td class="l">${mm}/${yy}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
+          <td class="b">${fmt(r.doanhThu)}</td><td>${r.soMayIn}</td>
+          <td><input class="ca${bad ? " bad" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
+          <td class="grp">${fmt(r.nvl)}</td><td class="grp">${fmt(r.matBang)}</td><td>${fmt(r.vanChuyen)}</td>
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td></tr>`;
+      }).join("");
+      renderFoot();
+    }
+
+    function renderFoot() {
+      const s = { dt: 0, ca: 0, nvl: 0, mb: 0, vc: 0, cp: 0, con: 0 };
+      rows.forEach(r => { s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
+      const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
+      $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td>
+        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td class="grp">${fmt(s.mb)}</td><td>${fmt(s.vc)}</td>
+        <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td></tr>`;
+      const bad = rows.filter(r => !caValid(r.soCaIn, r.soMayIn));
+      $("caWarn").hidden = !bad.length;
+      $("caWarn").textContent = bad.length ? `⚠ ${bad.length} tháng có số ca in không hợp lệ (phải là số nguyên nhỏ hơn 2 × số máy in): ${bad.map(r => r.thang.split("-").reverse().join("/")).join(", ")}` : "";
+    }
+
+    $("rows").addEventListener("input", (e) => {
+      const el = e.target;
+      if (!el.classList.contains("ca")) return;
+      const may = +el.dataset.may, ca = el.value === "" ? NaN : +el.value, row = rows.find(r => r.thang === el.dataset.k);
+      const ok = caValid(ca, may);
+      el.classList.toggle("bad", !ok);
+      if (!ok) { setStatus(`Số ca in phải là số nguyên nhỏ hơn ${2 * may} (2 × ${may} máy) — chưa lưu`, "err"); return; }
+      if (ca === may) delete caIn[el.dataset.k]; else caIn[el.dataset.k] = ca;
+      row.soCaIn = ca;
+      renderFoot();
+      scheduleSave();
+    });
+
+    // ---------- JSON + GitHub ----------
+    const b64enc = (str) => { let bin = ""; new TextEncoder().encode(str).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); };
+    const b64dec = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0)));
+    const headers = () => ({ Accept: "application/vnd.github+json", ...(token() ? { Authorization: `Bearer ${token()}` } : {}) });
+
+    function buildJson() {
+      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), nvl: r1(r.nvl), matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai) });
+      return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, rows: rows.map(round) }, null, 2) + "\n";
+    }
+
+    async function fetchRemote() {
+      const res = await fetch(API + "?ref=main", { headers: headers(), cache: "no-store" });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`GitHub ${res.status}`);
+      const j = await res.json();
+      sha = j.sha;
+      return JSON.parse(b64dec(j.content));
+    }
+
+    async function loadData() {
+      let data = null;
+      try { data = await fetchRemote(); }
+      catch { try { data = await (await fetch(FILE, { cache: "no-store" })).json(); } catch {} }
+      const s = { ...DEFAULTS, ...(data?.settings || {}) };
+      KEYS.forEach(k => $(k).value = s[k]);
+      caIn = data?.soCaIn || {};
+      render();
+      $("now")?.scrollIntoView({ block: "center" });
+      if (data?.updatedAt) setStatus(`Đã tải file JSON · cập nhật lần cuối ${new Date(data.updatedAt).toLocaleString("vi-VN")}${data.updatedBy ? " bởi " + data.updatedBy : ""}`, "ok");
+      else setStatus("Chưa có file JSON — dùng giá trị mặc định", "");
+      if (!token()) setStatus($("status").textContent + " · Chưa kết nối GitHub nên thay đổi sẽ không được lưu", "");
+    }
+
+    let timer = null, saving = false, pending = false;
+    function scheduleSave() {
+      if (!token()) { setStatus("Chưa kết nối GitHub — thay đổi chỉ hiển thị, chưa lưu vào file JSON", "err"); return; }
+      setStatus("Đang chờ lưu…", "busy");
+      clearTimeout(timer);
+      timer = setTimeout(save, 1500);
+    }
+
+    async function save(retry = true) {
+      if (saving) { pending = true; return; }
+      saving = true;
+      setStatus("Đang lưu lên GitHub…", "busy");
+      try {
+        const res = await fetch(API, {
+          method: "PUT", headers: { ...headers(), "Content-Type": "application/json" },
+          body: JSON.stringify({ message: `Cập nhật dữ liệu doanh thu (${currentUser()})`, content: b64enc(buildJson()), branch: "main", ...(sha ? { sha } : {}) })
+        });
+        if ((res.status === 409 || res.status === 422) && retry) { await fetchRemote().catch(() => {}); saving = false; return save(false); }
+        if (res.status === 401 || res.status === 403) throw new Error("Token không hợp lệ hoặc không có quyền ghi");
+        if (!res.ok) throw new Error(`GitHub ${res.status}`);
+        sha = (await res.json()).content.sha;
+        setStatus(`Đã lưu vào ${FILE} lúc ${new Date().toLocaleTimeString("vi-VN")}`, "ok");
+      } catch (err) {
+        setStatus(`Lưu thất bại: ${err.message}`, "err");
+      } finally {
+        saving = false;
+        if (pending) { pending = false; save(); }
       }
-      $("rows").innerHTML = html;
-      sum.may = Math.ceil(Math.max(from, to) / dtmay - 1e-9); // cuối kỳ: số máy lớn nhất cần có
-      $("foot").innerHTML = row(`<td class="l" colspan="2">Tổng cộng (${n} tháng)</td>`, sum);
     }
 
-    function row(head, r, isNow) {
-      return `<tr${isNow ? ' class="now" id="now"' : ""}>${head}<td class="b">${fmt(r.dt)}</td><td>${r.may}</td>
-        <td class="grp">${fmt(r.nvl)}</td>
-        <td class="grp">${fmt(r.mb)}</td><td>${fmt(r.vc)}</td>
-        <td class="grp b">${fmt(r.cp)}</td><td class="b"${r.con < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.con)}</td></tr>`;
-    }
+    $("connect").addEventListener("click", async () => {
+      const t = $("token").value.trim();
+      if (!t) return;
+      setStatus("Đang kiểm tra token…", "busy");
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${t}` } });
+        const j = await res.json();
+        if (!res.ok || !j.permissions?.push) throw new Error("token không có quyền ghi vào repo");
+        localStorage.setItem(TOKEN_KEY, t);
+        $("token").value = "";
+        showConnect();
+        await fetchRemote().catch(() => {});
+        save();
+      } catch (err) { setStatus(`Kết nối thất bại: ${err.message}`, "err"); }
+    });
+    $("disconnect").addEventListener("click", () => { localStorage.removeItem(TOKEN_KEY); showConnect(); setStatus("Đã ngắt kết nối GitHub — thay đổi sẽ không được lưu", ""); });
 
-    load();
-    KEYS.forEach(k => $(k).addEventListener("input", render));
-    $("reset").addEventListener("click", () => { localStorage.removeItem(STORE); load(); render(); });
-    render();
-    $("now")?.scrollIntoView({ block: "center" });
+    KEYS.forEach(k => $(k).addEventListener("input", () => { render(); scheduleSave(); }));
+    $("reset").addEventListener("click", () => { KEYS.forEach(k => $(k).value = DEFAULTS[k]); caIn = {}; render(); scheduleSave(); });
+
+    $("gear").addEventListener("click", (e) => { e.stopPropagation(); const p = $("settings"); p.hidden = !p.hidden; $("gear").setAttribute("aria-expanded", !p.hidden); });
+    $("settings").addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => { $("settings").hidden = true; $("gear").setAttribute("aria-expanded", "false"); });
+
+    showConnect();
+    loadData();
   </script>
 </body>
 </html>
