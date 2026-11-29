@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:12:06.161Z",
+  "updatedAt": "2026-11-29T14:14:12.496Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -77,9 +77,9 @@
     },
     {
       "thang": "2026-11",
-      "machineId": "m1",
-      "icon": "🖨️",
-      "ten": "Máy in",
+      "machineId": "m8",
+      "icon": "🧩",
+      "ten": "Máy dán 1 mảnh",
       "soMay": 1,
       "giaMay": 5
     }
@@ -1144,9 +1144,9 @@
     },
     {
       "thang": "2026-11",
-      "machineId": "m1",
-      "icon": "🖨️",
-      "ten": "Máy in",
+      "machineId": "m8",
+      "icon": "🧩",
+      "ten": "Máy dán 1 mảnh",
       "soMay": 1,
       "giaMay": 5,
       "tuDong": false,
