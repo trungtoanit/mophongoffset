@@ -213,7 +213,7 @@
             <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="8" class="grp">Lương công nhân</th>
             <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hQL" title="Chi phí quản lý">CPQL</th>
-            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th><th rowspan="2" class="grp">Tài chính</th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th><th rowspan="2" class="grp" title="Còn lại − Tài chính − Góp máy">Dòng tiền</th>
+            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2" title="Tổng doanh thu (Offset + Flexo) − Tổng chi phí. Bấm số để xem bảng kê">Còn lại</th><th rowspan="2" class="grp">Tài chính</th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th><th rowspan="2" class="grp" title="Còn lại − Tài chính − Góp máy">Dòng tiền</th>
           </tr>
           <tr><th class="grp" id="hIn">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th><th title="Lương thực trả tháng đó; để 0 thì dùng Cộng lương. Bấm ô để nhập">Thực trả</th></tr>
         </thead>
@@ -295,7 +295,7 @@
         r.tongChenhLech = r.chenhLech + r.chenhLechF;
         r.luongTinh = r.thucTra > 0 ? r.thucTra : r.tongLuong;  // thực trả = 0 → lấy cộng lương
         r.tongChiPhi = r.nvl + r.luongTinh + r.matBang + r.vanChuyen + r.quanLy;
-        r.conLai = r.doanhThu - r.tongChiPhi;
+        r.conLai = r.tongDoanhThu - r.tongChiPhi;  // còn lại = tổng doanh thu (Offset + Flexo) − tổng chi phí
         r.taiChinh = tc;
         r.gopMay = 0; r.conNoMay = 0; r.muaThang = []; r.gopItems = [];
         return r;
@@ -675,7 +675,9 @@
       const pop = document.createElement("div"); pop.className = "buypop gopdetail cldetail";
       pop.innerHTML = `<div class="t">Bảng kê tháng ${mmyyyy(r.thang)}</div>
         <table><tbody>
-          ${line("Doanh thu Offset", fmt(r.doanhThu), "pos")}
+          ${line("Doanh thu Offset", fmt(r.doanhThu))}
+          ${line("Doanh thu Flexo", fmt(r.doanhThuF))}
+          ${line("Tổng doanh thu", fmt(r.tongDoanhThu), "pos")}
           ${line(`NVL ${pct("nvl")}`, minus(r.nvl), "", "tem, sóng, màng · trên doanh thu Offset")}
           ${luongRows}
           ${line(`Mặt bằng${r.mbSua ? " (sửa riêng)" : ""}`, minus(r.matBang))}
