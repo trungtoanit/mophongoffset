@@ -9,7 +9,7 @@
   <script>requireAuth();</script>
   <style>
     nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
-    .content { max-width: 1200px; }
+    .content { max-width: none; padding: 20px 24px; }
     .bar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12px; color: #6b7280; }
     .setwrap { position: relative; }
     .gear { margin: 0; width: 28px; height: 28px; padding: 0; font-size: 16px; line-height: 1; background: #fff; color: #374151; border: 1px solid #d1d5db; border-radius: 6px; }
@@ -32,7 +32,7 @@
     .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
     .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    th, td { padding: 9px 12px; border-bottom: 1px solid #eef0f3; text-align: right; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #eef0f3; text-align: right; }
     th.l, td.l { text-align: left; }
     td.muted2 { color: #6b7280; }
     thead th { color: #6b7280; font-weight: 600; font-size: 13px; background: #f9fafb; }
@@ -74,14 +74,14 @@
             <label>MB (tỷ)<input type="number" id="matbang" min="0" step="0.05"></label>
             <label>VC %<input type="number" id="vanchuyen" min="0" step="0.5"></label>
           </div>
-          <div class="sub">Lương công nhân (tỷ / tháng)</div>
+          <div class="sub">Lương công nhân</div>
           <div class="grid g6">
             <label>In (tr/ca)<input type="number" id="lInCa" min="0" step="5"></label>
-            <label>Cán màng<input type="number" id="lCanMang" min="0" step="0.1"></label>
-            <label>Phủ<input type="number" id="lPhu" min="0" step="0.1"></label>
-            <label>Bồi<input type="number" id="lBoi" min="0" step="0.1"></label>
-            <label>Bế<input type="number" id="lBe" min="0" step="0.1"></label>
-            <label>Thành phẩm<input type="number" id="lThanhPham" min="0" step="0.1"></label>
+            <label>Cán màng %<input type="number" id="pCanMang" min="0" step="0.1"></label>
+            <label>Phủ bóng %<input type="number" id="pPhu" min="0" step="0.1"></label>
+            <label>Bồi %<input type="number" id="pBoi" min="0" step="0.1"></label>
+            <label>Bế %<input type="number" id="pBe" min="0" step="0.1"></label>
+            <label>Thành phẩm %<input type="number" id="pThanhPham" min="0" step="0.1"></label>
           </div>
           <div class="gh" id="connectBox" hidden>
             <input type="password" id="token" placeholder="GitHub token" autocomplete="off">
@@ -94,7 +94,7 @@
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
     </div>
-    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Lương In = số ca in × <span id="nInCa">70</span> triệu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in).</p>
+    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Lương In = số ca in × <span id="nInCa">70</span> triệu; các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in).</p>
     <p class="warn" id="caWarn" hidden></p>
 
     <div class="panel">
@@ -107,7 +107,7 @@
             <th rowspan="2" class="grp">Mặt bằng</th><th rowspan="2" id="hVC" title="Vận chuyển">VC</th>
             <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th>
           </tr>
-          <tr><th class="grp">In</th><th>Cán màng</th><th>Phủ</th><th>Bồi</th><th>Bế</th><th>Thành phẩm</th><th>Cộng lương</th></tr>
+          <tr><th class="grp">In</th><th id="hCanMang">Cán màng</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th></tr>
         </thead>
         <tbody id="rows"></tbody>
         <tfoot id="foot"></tfoot>
@@ -120,8 +120,8 @@
     const $ = (id) => document.getElementById(id);
     const r1 = (n) => Math.round(n * 10) / 10;
     const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lInCa: 70, lCanMang: 0, lPhu: 0, lBoi: 0, lBe: 0, lThanhPham: 0 };
-    const LUONG = [["lInCa", "in"], ["lCanMang", "canMang"], ["lPhu", "phu"], ["lBoi", "boi"], ["lBe", "be"], ["lThanhPham", "thanhPham"]];
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
+    const LUONG = [["lInCa", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
     const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
@@ -146,13 +146,13 @@
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
       const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), dtmay = num("dtmay") || 1;
-      const luongKhac = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id)]));  // tỷ / tháng
+      const tyLe = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id) / 100]));  // % doanh thu
       const inMoiCa = num("lInCa") / 1000;                                                   // triệu → tỷ
       rows = Array.from({ length: n }, (_, i) => {
         const d = new Date(y, m - 1 + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
         const dt = from + dir * step * i, may = Math.ceil(dt / dtmay - 1e-9);
-        const ca = caIn[key] ?? may, luong = { in: ca * inMoiCa, ...luongKhac };
+        const ca = caIn[key] ?? may, luong = { in: ca * inMoiCa, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
         const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: ca, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc };
         r.chenhLech = r.doanhThu - r.nvl;
@@ -166,6 +166,8 @@
     function render() {
       compute();
       $("hNVL").textContent = `NVL ${$("nvl").value || 0}%`; $("hNVL").title = "NVL: tem, sóng, màng";
+      [["hCanMang", "Cán màng", "pCanMang"], ["hPhu", "Phủ bóng", "pPhu"], ["hBoi", "Bồi", "pBoi"], ["hBe", "Bế", "pBe"], ["hThanhPham", "Thành phẩm", "pThanhPham"]]
+        .forEach(([h, name, id]) => $(h).textContent = `${name} ${$(id).value || 0}%`);
       $("nInCa").textContent = $("lInCa").value || 0;
       $("hVC").textContent = `VC(${$("vanchuyen").value || 0}%)`;
       const today = new Date(), nowKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
