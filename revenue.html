@@ -65,7 +65,7 @@
     td.gop .bico { margin-right: 2px; cursor: help; font-size: 13px; vertical-align: middle; }
     td.gop .bico img.mi { width: 16px; height: 16px; }
     td.gop .mark { color: #2563eb; font-size: 9px; margin-right: 4px; vertical-align: middle; }
-    .buypop { position: fixed; z-index: 20; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px; font-size: 12px; width: 260px; }
+    .buypop { position: fixed; z-index: 20; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.15); padding: 8px; font-size: 12px; width: 320px; }
     .buypop .t { font-weight: 700; margin-bottom: 6px; }
     .buypop .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-height: 180px; overflow: auto; }
     .buypop .types button { margin: 0; padding: 4px; font-size: 11px; background: #f9fafb; color: #1d2330; border: 1px solid #e5e7eb; border-radius: 6px; line-height: 1.2; }
@@ -74,7 +74,10 @@
     .buypop .row { display: flex; gap: 6px; margin-top: 6px; align-items: end; }
     .buypop label { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; color: #6b7280; font-weight: 600; }
     .buypop input { width: 80px; padding: 3px 5px; font-size: 12px; }
-    .buypop .ok { margin: 0 0 0 auto; padding: 5px 12px; font-size: 12px; }
+    .buypop .ok { margin: 0; padding: 6px 12px; font-size: 12px; align-self: end; }
+    .buypop .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 8px; }
+    .buypop .fgrid input, .buypop .fgrid select { width: 100%; box-sizing: border-box; padding: 4px 6px; font-size: 12px; border: 1px solid #d1d5db; border-radius: 6px; }
+    .buypop .fgrid .money { text-align: right; }
     img.mi { width: 20px; height: 20px; vertical-align: middle; object-fit: contain; }
     td.cacell { text-align: left; white-space: nowrap; min-width: 84px; }
     .free { display: inline-block; margin-left: 3px; min-width: 22px; height: 18px; padding: 0 4px; border-radius: 9px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; vertical-align: middle; white-space: nowrap; }
@@ -568,20 +571,29 @@
       const pop = document.createElement("div"); pop.className = "buypop";
       pop.innerHTML = `<div class="t">Mua máy tháng ${mmyy(thang)}</div>
         <div class="types">${list.map((m, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'}><b>${m.iconImg ? `<img src="${m.iconImg}" alt="" style="width:24px;height:24px">` : m.icon}</b>${esc(m.ten)}</button>`).join("")}</div>
-        <div class="row"><label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
-          <label>Giá/máy (VND)<input type="text" inputmode="numeric" id="bGia" value="${+chon.giaMay ? vnd(chon.giaMay) : ""}" placeholder="Nhập giá" style="width:120px"></label>
-          <button type="button" class="ok" id="bOk">Thêm</button></div>`;
+        <div class="fgrid">
+          <label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
+          <label>Giá/máy (VND)<input type="text" inputmode="numeric" class="money" id="bGia" value="${+chon.giaMay ? vnd(chon.giaMay) : ""}" placeholder="Nhập giá"></label>
+          <label>Tiền đặt cọc (VND)<input type="text" inputmode="numeric" class="money" id="bCoc" placeholder="0"></label>
+          <label>Tháng nghiệm thu<select id="bNt">${(() => { const o = []; for (let m = thang; m <= addMonth(thang, 24); m = addMonth(m, 1)) o.push(`<option value="${m}"${m === addMonth(thang, 1) ? " selected" : ""}>${mmyy(m)}</option>`); return o.join(""); })()}</select></label>
+          <label>Trả chậm (tháng)<input type="number" id="bTc" min="1" step="1" value="${Math.max(1, Math.round(num("thanggop")) || 12)}"></label>
+          <button type="button" class="ok" id="bOk">Thêm</button>
+        </div>`;
       document.body.appendChild(pop);
       const b = btn.getBoundingClientRect();
-      pop.style.left = Math.max(8, Math.min(innerWidth - 270, b.right - 260)) + "px";
-      pop.style.top = (b.bottom + 270 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
+      pop.style.left = Math.max(8, Math.min(innerWidth - 330, b.right - 320)) + "px";
+      pop.addEventListener("input", (ev) => { if (!ev.target.classList.contains("money")) return; const d = ev.target.value.replace(/[^\d]/g, ""); ev.target.value = d ? (+d).toLocaleString("vi-VN") : ""; });
+      pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
       pop.addEventListener("click", (ev) => {
         ev.stopPropagation();
         const t = ev.target.closest("[data-i]");
         if (t) { chon = list[+t.dataset.i]; pop.querySelectorAll(".types button").forEach(x => x.classList.toggle("on", x === t)); if (+chon.giaMay) pop.querySelector("#bGia").value = vnd(chon.giaMay); }
         if (ev.target.id === "bOk") {
           const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = pop.querySelector("#bGia").value.trim() ? parseVnd(pop.querySelector("#bGia").value) : null;
-          muaThem.push({ thang, machineId: chon.id, icon: chon.icon, ten: chon.ten, soMay: so, giaMay: giaM });
+          const cocTxt = pop.querySelector("#bCoc").value.trim();
+          muaThem.push({ thang, machineId: chon.id, icon: chon.icon, ten: chon.ten, soMay: so, giaMay: giaM,
+            ...(cocTxt ? { traTruoc: parseVnd(cocTxt) } : {}), nghiemThu: pop.querySelector("#bNt").value,
+            soThang: Math.max(1, Math.round(+pop.querySelector("#bTc").value || 1)) });
           closeBuy(); render(); scheduleSave();
         }
       });
