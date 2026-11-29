@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T15:20:55.678Z",
+  "updatedAt": "2026-11-29T15:26:36.317Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -157,7 +157,8 @@
       "soMay": 1,
       "giaMay": 8.1,
       "traTruoc": 3,
-      "nghiemThu": "2027-01"
+      "nghiemThu": "2027-01",
+      "dienGiai": "Máy in số 4"
     },
     {
       "thang": "2026-11",
@@ -1518,6 +1519,7 @@
       "giaMay": 8.1,
       "traTruoc": 3,
       "nghiemThu": "2027-01",
+      "dienGiai": "Máy in số 4",
       "tuDong": false,
       "tong": 8.1,
       "soThang": 12,
