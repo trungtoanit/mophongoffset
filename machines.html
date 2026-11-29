@@ -12,7 +12,9 @@
   <style>
     nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
     .content { max-width: 1100px; padding: 8px 24px 24px; }
-    .bar { display: flex; align-items: center; gap: 8px; height: 36px; margin: 0 0 10px; font-size: 12px; color: #6b7280; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; margin: 0 0 10px; font-size: 12px; color: #6b7280; }
+    .bar button { white-space: nowrap; }
+    .stat { flex: 1 1 200px; min-width: 0; }
     .ttl { margin: 0 6px 0 0; font-size: 18px; color: #1d2330; white-space: nowrap; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; flex: none; }
     .dot.ok { background: #16a34a; } .dot.busy { background: #f59e0b; } .dot.err { background: #dc2626; }
@@ -20,6 +22,14 @@
     .conn { display: flex; gap: 6px; align-items: center; margin-left: auto; }
     .conn input { width: 180px; padding: 4px 6px; font-size: 12px; }
     .conn button { margin: 0; padding: 4px 10px; font-size: 12px; }
+    .ai { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+    .ai input { width: 160px; padding: 4px 6px; font-size: 12px; }
+    .ai button:not(.link) { margin: 0; padding: 4px 10px; font-size: 12px; }
+    .ai + .conn { margin-left: 8px; }
+    .icon img { width: 40px; height: 40px; object-fit: contain; vertical-align: middle; }
+    .icon.busy { animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .4; } }
+    .picker .aibtn { grid-column: span 6; width: auto; font-size: 12px; font-weight: 600; color: #2563eb; height: 28px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
     .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; }
     .card .top { display: flex; align-items: center; gap: 10px; }
@@ -50,6 +60,11 @@
     <div class="bar">
       <h1 class="ttl">Danh sách máy</h1>
       <span class="dot" id="dot"></span><span class="stat" id="status">Đang tải…</span>
+      <div class="ai">
+        <span id="aiKeyBox"><input type="password" id="aiKey" placeholder="OpenAI API key" autocomplete="off"><button type="button" id="aiKeySave">Lưu key</button></span>
+        <span id="aiReady" hidden>OpenAI: đã có key · <button type="button" class="link" id="aiKeyDel">Xoá key</button></span>
+        <button type="button" id="aiAll" title="Vẽ icon bằng OpenAI cho tất cả máy chưa có icon AI">🎨 Vẽ icon AI</button>
+      </div>
       <div class="conn" id="connectBox" hidden>
         <input type="password" id="token" placeholder="GitHub token để lưu" autocomplete="off">
         <button type="button" id="connect">Kết nối</button>
@@ -82,12 +97,14 @@
     function setStatus(t, k = "") { $("status").textContent = t; $("dot").className = "dot " + k; }
     function showConnect() { $("connectBox").hidden = !!GH.token(); }
 
+    const iconHtml = (m) => m.iconImg ? `<img src="${m.iconImg}" alt="${esc(m.ten)}">` : m.icon;
+
     function render() {
       $("grid").innerHTML = machines.map(m => `
         <div class="card" data-id="${m.id}">
           <button class="del" title="Xoá máy" data-act="del">×</button>
           <div class="top">
-            <button class="icon" title="Đổi icon" data-act="icon">${m.icon}</button>
+            <button class="icon" title="Đổi icon" data-act="icon">${iconHtml(m)}</button>
             <input class="name" data-f="ten" value="${esc(m.ten)}" aria-label="Tên máy">
           </div>
           <div class="fields">
@@ -141,8 +158,13 @@
       if (act === "icon") {
         e.stopPropagation();
         const p = document.createElement("div"); p.className = "picker";
-        p.innerHTML = ICONS.map(i => `<button data-pick="${i}">${i}</button>`).join("");
-        p.addEventListener("click", (ev) => { const i = ev.target.dataset.pick; if (!i) return; ev.stopPropagation(); m.icon = i; render(); scheduleSave(); });
+        p.innerHTML = ICONS.map(i => `<button data-pick="${i}">${i}</button>`).join("") + `<button class="aibtn" data-ai="1">🎨 Vẽ icon bằng AI</button>`;
+        p.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (ev.target.dataset.ai) { p.remove(); drawIcons([m]); return; }
+          const i = ev.target.dataset.pick; if (!i) return;
+          m.icon = i; delete m.iconImg; render(); scheduleSave();
+        });
         card.appendChild(p);
       }
     });
@@ -154,7 +176,60 @@
       catch (e) { setStatus(`Kết nối thất bại: ${e.message}`, "err"); }
     });
 
+    // ---------- vẽ icon bằng OpenAI ----------
+    const AI_KEY = "mophong_openai_key";
+    const aiKey = () => localStorage.getItem(AI_KEY);
+    function showAi() { $("aiKeyBox").hidden = !!aiKey(); $("aiReady").hidden = !aiKey(); }
+    $("aiKeySave").addEventListener("click", () => { const k = $("aiKey").value.trim(); if (!k) return; localStorage.setItem(AI_KEY, k); $("aiKey").value = ""; showAi(); setStatus("Đã lưu OpenAI key trong trình duyệt này", "ok"); });
+    $("aiKeyDel").addEventListener("click", () => { localStorage.removeItem(AI_KEY); showAi(); });
+    $("aiAll").addEventListener("click", () => {
+      const todo = machines.filter(m => !m.iconImg);
+      if (!todo.length && !confirm("Tất cả máy đã có icon AI. Vẽ lại hết?")) return;
+      drawIcons(todo.length ? todo : machines);
+    });
+
+    async function generate(prompt) {
+      const call = (body) => fetch("https://api.openai.com/v1/images/generations", {
+        method: "POST", headers: { Authorization: `Bearer ${aiKey()}`, "Content-Type": "application/json" }, body: JSON.stringify(body)
+      }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error?.message || `OpenAI ${r.status}`); return j.data[0].b64_json; });
+      try { return await call({ model: "gpt-image-1", prompt, size: "1024x1024", quality: "low", background: "transparent", n: 1 }); }
+      catch (e) {
+        if (!/model|organization|verify/i.test(e.message)) throw e;
+        return call({ model: "dall-e-3", prompt, size: "1024x1024", response_format: "b64_json", n: 1 });  // dự phòng
+      }
+    }
+    function shrink(b64, size = 96) {
+      return new Promise((ok, fail) => {
+        const img = new Image();
+        img.onload = () => { const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(img, 0, 0, size, size); ok(c.toDataURL("image/png")); };
+        img.onerror = fail; img.src = "data:image/png;base64," + b64;
+      });
+    }
+    let drawing = false;
+    async function drawIcons(list) {
+      if (!aiKey()) { setStatus("Nhập OpenAI API key ở góc phải trước khi vẽ icon", "err"); $("aiKey").focus(); return; }
+      if (drawing) return;
+      drawing = true; $("aiAll").disabled = true;
+      let done = 0;
+      for (const m of list) {
+        setStatus(`Đang vẽ icon "${m.ten}" (${done + 1}/${list.length})…`, "busy");
+        document.querySelector(`.card[data-id="${m.id}"] .icon`)?.classList.add("busy");
+        try {
+          const prompt = `A simple flat vector icon of a "${m.ten}" — an industrial machine used in an offset printing and paper packaging factory. Clean minimal style, soft colors, centered, single object, no background, no text, no letters.`;
+          m.iconImg = await shrink(await generate(prompt));
+          done++; render();
+        } catch (e) {
+          render(); setStatus(`Vẽ icon "${m.ten}" thất bại: ${e.message}`, "err"); break;
+        }
+      }
+      drawing = false; $("aiAll").disabled = false;
+      if (done) { setStatus(`Đã vẽ ${done} icon`, "ok"); scheduleSave(); }
+    }
+    window.canReloadBase = window.canReload;
+    window.canReload = () => !drawing && window.canReloadBase();
+
     (async () => {
+      showAi();
       showConnect();
       const data = await GH.load(FILE);
       machines = data?.machines?.length ? data.machines : DEFAULT_MACHINES.map(m => ({ ...m }));

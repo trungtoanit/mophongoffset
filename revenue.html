@@ -73,6 +73,9 @@
     .buypop label { display: flex; flex-direction: column; gap: 2px; margin: 0; font-size: 11px; color: #6b7280; font-weight: 600; }
     .buypop input { width: 80px; padding: 3px 5px; font-size: 12px; }
     .buypop .ok { margin: 0 0 0 auto; padding: 5px 12px; font-size: 12px; }
+    img.mi { width: 20px; height: 20px; vertical-align: middle; object-fit: contain; }
+    td.cacell { text-align: left; white-space: nowrap; min-width: 118px; }
+    .free { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 9px; background: #fff3d6; color: #b45309; font-size: 10px; font-weight: 700; line-height: 16px; vertical-align: middle; white-space: nowrap; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
   </style>
 </head>
@@ -205,7 +208,7 @@
         // mặc định lương In = % doanh thu; tháng nào sửa số ca thì = số ca × tiền/ca
         const luong = { in: sua ? ca * inMoiCa : dt * pIn, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
-        const r = { thang: key, doanhThu: dt, soMayIn: may, mayChay: Math.ceil(ca / 2), mayDuPhong: ca > 0 ? 1 : 0, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
+        const r = { thang: key, doanhThu: dt, soMayIn: may, mayChay: Math.ceil(ca / 2), caTrong: Math.ceil(ca / 2) * 2 - ca, mayDuPhong: ca > 0 ? 1 : 0, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
         r.chenhLech = r.doanhThu - r.nvl;
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen + r.quanLy;
         r.conLai = r.doanhThu - r.tongChiPhi;
@@ -249,7 +252,7 @@
         return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
           <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
           <td class="b">${fmt(r.doanhThu)}</td><td title="${r.mayChay} máy chạy + ${r.mayDuPhong} dự phòng">${r.soMayIn} <span class="muted2" style="font-size:11px">(${r.mayChay}+${r.mayDuPhong})</span></td>
-          <td><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng"></td>
+          <td class="cacell"><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng">${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">trống ${r.caTrong}</span>` : ""}</td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
           <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${muaThem.some(m => m.thang === r.thang) ? '<span class="mark" title="Có máy mua thêm tháng này">●</span>' : ""}${fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td></tr>`;
@@ -259,9 +262,14 @@
 
     const mmyy = (k) => `${k.slice(5)}/${k.slice(2, 4)}`;
     const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    // icon máy: ảnh AI (nếu có trong Danh sách máy) hoặc emoji
+    function iconOf(p) {
+      const m = machineList.find(x => x.id === p.machineId) || (p.tuDong && machineList.find(x => x.ten === "Máy in"));
+      return m?.iconImg ? `<img src="${m.iconImg}" alt="" class="mi">` : (m?.icon || p.icon || "");
+    }
     function renderPurchases() {
       const last = rows.at(-1)?.thang;
-      $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => `<tr><td class="l muted2">${i + 1}</td><td class="l">${mmyy(p.thang)}</td><td class="l">${p.icon || ""} ${esc(p.ten || "")}${p.tuDong ? ' <span class="muted2">(tự động)</span>' : ""}</td><td>${p.soMay}</td>
+      $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => `<tr><td class="l muted2">${i + 1}</td><td class="l">${mmyy(p.thang)}</td><td class="l">${iconOf(p)} ${esc(p.ten || "")}${p.tuDong ? ' <span class="muted2">(tự động)</span>' : ""}</td><td>${p.soMay}</td>
         <td>${fmt(p.giaMay)}</td><td class="b">${fmt(p.tong)}</td><td>${fmt(p.gopThang)}</td>
         <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}${p.tuDong ? "" : ` <button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`).join("")
         : `<tr><td class="l muted2" colspan="8">Chưa có lần mua máy nào</td></tr>`;
@@ -325,7 +333,7 @@
       KEYS.forEach(k => $(k).value = s[k]);
       caIn = data?.soCaIn || {};
       muaThem = data?.muaThem || [];
-      GH.load("data/machines.json").then(d => machineList = d?.machines || []);
+      GH.load("data/machines.json").then(d => { machineList = d?.machines || []; renderPurchases(); });
       render();
       $("now")?.scrollIntoView({ block: "center" });
       if (data?.updatedAt) setStatus(`Đã tải file JSON · cập nhật lần cuối ${new Date(data.updatedAt).toLocaleString("vi-VN")}${data.updatedBy ? " bởi " + data.updatedBy : ""}`, "ok");
@@ -408,7 +416,7 @@
       let chon = list[0];
       const pop = document.createElement("div"); pop.className = "buypop";
       pop.innerHTML = `<div class="t">Mua máy tháng ${mmyy(thang)}</div>
-        <div class="types">${list.map((m, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'}><b>${m.icon}</b>${esc(m.ten)}</button>`).join("")}</div>
+        <div class="types">${list.map((m, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'}><b>${m.iconImg ? `<img src="${m.iconImg}" alt="" style="width:24px;height:24px">` : m.icon}</b>${esc(m.ten)}</button>`).join("")}</div>
         <div class="row"><label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
           <label>Giá/máy (tỷ)<input type="number" id="bGia" min="0" step="0.1" value="${+chon.giaMay || num("giamay")}"></label>
           <button type="button" class="ok" id="bOk">Thêm</button></div>`;
