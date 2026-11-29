@@ -22,11 +22,12 @@
     .pop input[type=month] { width: 128px; }
     .pop .gh { display: flex; gap: 6px; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #f0f1f3; font-size: 11px; }
     .pop .gh input { width: 150px; }
+    .pop .gh input.need { border-color: #dc2626; box-shadow: 0 0 0 2px #fecaca; }
     .pop .gh button:not(.link) { margin: 0; padding: 3px 8px; font-size: 11px; border-radius: 5px; }
     .pop .gh a { color: #2563eb; }
     .pop .link { font-size: 11px; }
     .pop [hidden] { display: none; }
-    .pop .grid.g6 { grid-template-columns: repeat(6, auto); }
+    .pop .grid.g6 { grid-template-columns: repeat(7, auto); }
     .pop .g6 input { width: 54px; }
     .pop .sub { font-size: 11px; font-weight: 700; color: #374151; margin: 8px 0 4px; padding-top: 6px; border-top: 1px solid #f0f1f3; }
     thead tr.g th[colspan] { text-align: center; border-bottom: 1px solid #e5e7eb; }
@@ -45,6 +46,7 @@
     tbody tr.now, tbody tr.now:hover { background: #fff7d6; font-weight: 700; box-shadow: inset 4px 0 0 #f59e0b; }
     tbody tr.now td { color: #1d2330; }
     .ca { width: 64px; padding: 4px 6px; text-align: right; font: inherit; border: 1px solid #d1d5db; border-radius: 6px; }
+    .ca.edited { border-color: #2563eb; background: #eef4ff; font-weight: 700; }
     .ca.bad { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
     .warn { color: #dc2626; font-size: 13px; margin: 0 0 12px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; }
@@ -77,6 +79,7 @@
           </div>
           <div class="sub">Lương công nhân</div>
           <div class="grid g6">
+            <label>In %<input type="number" id="pIn" min="0" step="0.1"></label>
             <label>In (tr/ca)<input type="number" id="lInCa" min="0" step="5"></label>
             <label>Cán màng %<input type="number" id="pCanMang" min="0" step="0.1"></label>
             <label>Phủ bóng %<input type="number" id="pPhu" min="0" step="0.1"></label>
@@ -95,7 +98,7 @@
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
     </div>
-    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Lương In = số ca in × <span id="nInCa">70</span> triệu; các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in).</p>
+    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in, xoá ô để bỏ sửa).</p>
     <p class="warn" id="caWarn" hidden></p>
 
     <div class="panel">
@@ -104,11 +107,12 @@
           <tr class="g">
             <th rowspan="2" class="l">STT</th><th rowspan="2" class="l">Tháng</th><th rowspan="2">Doanh thu</th><th rowspan="2">Số máy in</th><th rowspan="2">Số ca in</th>
             <th rowspan="2" class="grp" id="hNVL">NVL</th><th rowspan="2" title="Doanh thu − NVL">Chênh lệch</th>
+            <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="7" class="grp">Lương công nhân</th>
-            <th rowspan="2" class="grp">Mặt bằng</th><th rowspan="2" id="hVC" title="Vận chuyển">VC</th>
+            <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th>
             <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th>
           </tr>
-          <tr><th class="grp">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th></tr>
+          <tr><th class="grp" id="hIn">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th></tr>
         </thead>
         <tbody id="rows"></tbody>
         <tfoot id="foot"></tfoot>
@@ -125,8 +129,8 @@
       if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
       return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
     };
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
-    const LUONG = [["lInCa", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
+    const LUONG = [["pIn", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
     const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
@@ -151,15 +155,18 @@
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
       const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), dtmay = num("dtmay") || 1;
+      const pIn = num("pIn") / 100;
       const tyLe = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id) / 100]));  // % doanh thu
       const inMoiCa = num("lInCa") / 1000;                                                   // triệu → tỷ
       rows = Array.from({ length: n }, (_, i) => {
         const d = new Date(y, m - 1 + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
         const dt = from + dir * step * i, may = Math.ceil(dt / dtmay - 1e-9);
-        const ca = caIn[key] ?? may, luong = { in: ca * inMoiCa, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
+        const sua = key in caIn, ca = sua ? caIn[key] : may;
+        // mặc định lương In = % doanh thu; tháng nào sửa số ca thì = số ca × tiền/ca
+        const luong = { in: sua ? ca * inMoiCa : dt * pIn, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
-        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: ca, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc };
+        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc };
         r.chenhLech = r.doanhThu - r.nvl;
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen;
         r.conLai = r.doanhThu - r.tongChiPhi;
@@ -171,7 +178,7 @@
     function render() {
       compute();
       $("hNVL").textContent = `NVL ${$("nvl").value || 0}%`; $("hNVL").title = "NVL: tem, sóng, màng";
-      [["hCanMang", "CM", "pCanMang"], ["hPhu", "Phủ bóng", "pPhu"], ["hBoi", "Bồi", "pBoi"], ["hBe", "Bế", "pBe"], ["hThanhPham", "Thành phẩm", "pThanhPham"]]
+      [["hIn", "In", "pIn"], ["hCanMang", "CM", "pCanMang"], ["hPhu", "Phủ bóng", "pPhu"], ["hBoi", "Bồi", "pBoi"], ["hBe", "Bế", "pBe"], ["hThanhPham", "Thành phẩm", "pThanhPham"]]
         .forEach(([h, name, id]) => $(h).textContent = `${name} ${$(id).value || 0}%`);
       $("nInCa").textContent = $("lInCa").value || 0;
       $("hVC").textContent = `VC(${$("vanchuyen").value || 0}%)`;
@@ -181,9 +188,9 @@
         return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
           <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
           <td class="b">${fmt(r.doanhThu)}</td><td>${r.soMayIn}</td>
-          <td><input class="ca${bad ? " bad" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
-          <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
-          <td class="grp">${fmt(r.matBang)}</td><td>${fmt(r.vanChuyen)}</td>
+          <td><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
+          <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
+          <td class="grp">${fmt(r.vanChuyen)}</td>
           <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td></tr>`;
       }).join("");
       renderFoot();
@@ -194,7 +201,7 @@
       rows.forEach(r => { LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td>
-        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.mb)}</td><td>${fmt(s.vc)}</td>
+        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.vc)}</td>
         <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td></tr>`;
       const bad = rows.filter(r => !caValid(r.soCaIn, r.soMayIn));
       $("caWarn").hidden = !bad.length;
@@ -204,11 +211,14 @@
     $("rows").addEventListener("input", (e) => {
       const el = e.target;
       if (!el.classList.contains("ca")) return;
-      const may = +el.dataset.may, ca = el.value === "" ? NaN : +el.value, row = rows.find(r => r.thang === el.dataset.k);
+      const may = +el.dataset.may, ca = el.value === "" ? NaN : +el.value;
+      if (el.value === "") {  // xoá ô → bỏ sửa, quay về mặc định
+        delete caIn[el.dataset.k]; render(); document.querySelector(`.ca[data-k="${el.dataset.k}"]`)?.focus(); scheduleSave(); return;
+      }
       const ok = caValid(ca, may);
       el.classList.toggle("bad", !ok);
       if (!ok) { setStatus(`Số ca in phải là số nguyên nhỏ hơn ${2 * may} (2 × ${may} máy) — chưa lưu`, "err"); return; }
-      if (ca === may) delete caIn[el.dataset.k]; else caIn[el.dataset.k] = ca;
+      caIn[el.dataset.k] = ca;
       render();  // lương In phụ thuộc số ca in → tính lại cả dòng
       const again = document.querySelector(`.ca[data-k="${el.dataset.k}"]`);
       again?.focus();
@@ -252,7 +262,12 @@
     // autoreload.js: không reload khi đang gõ hoặc đang chờ/đang lưu
     window.canReload = () => !saving && !waiting && !pending && document.activeElement?.tagName !== "INPUT";
     function scheduleSave() {
-      if (!token()) { setStatus("Chưa kết nối GitHub — thay đổi chỉ hiển thị, chưa lưu vào file JSON", "err"); return; }
+      if (!token()) {
+        setStatus("Chưa kết nối GitHub — thay đổi CHƯA được lưu vào file JSON. Dán token vào menu ⚙ để lưu.", "err");
+        if ($("settings").hidden) { $("settings").hidden = false; $("gear").setAttribute("aria-expanded", "true"); }
+        $("token").classList.add("need");
+        return;
+      }
       setStatus("Đang chờ lưu…", "busy");
       clearTimeout(timer);
       waiting = true;

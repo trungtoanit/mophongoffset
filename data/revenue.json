@@ -11,6 +11,7 @@
     "nvl": 65,
     "matbang": 0.8,
     "vanchuyen": 3,
+    "pIn": 2,
     "lInCa": 70,
     "pCanMang": 0.3,
     "pPhu": 0.1,
@@ -28,18 +29,19 @@
       "nvl": 6.5,
       "chenhLech": 3.5,
       "luongCongNhan": {
-        "in": 0.14,
+        "in": 0.2,
         "canMang": 0.03,
         "phuBong": 0.01,
         "boi": 0.1,
         "be": 0.2,
         "thanhPham": 0.2
       },
-      "tongLuong": 0.68,
+      "tongLuong": 0.74,
       "matBang": 0.8,
       "vanChuyen": 0.3,
       "tongChiPhi": 8.3,
-      "conLai": 1.7
+      "conLai": 1.7,
+      "caDaSua": false
     },
     {
       "thang": "2027-02",
@@ -49,18 +51,19 @@
       "nvl": 7.2,
       "chenhLech": 3.9,
       "luongCongNhan": {
-        "in": 0.21,
+        "in": 0.22,
         "canMang": 0.033,
         "phuBong": 0.011,
         "boi": 0.11,
         "be": 0.22,
         "thanhPham": 0.22
       },
-      "tongLuong": 0.804,
+      "tongLuong": 0.814,
       "matBang": 0.8,
       "vanChuyen": 0.33,
       "tongChiPhi": 9.1,
-      "conLai": 1.9
+      "conLai": 1.9,
+      "caDaSua": false
     },
     {
       "thang": "2027-03",
@@ -70,18 +73,19 @@
       "nvl": 7.8,
       "chenhLech": 4.2,
       "luongCongNhan": {
-        "in": 0.21,
+        "in": 0.24,
         "canMang": 0.036,
         "phuBong": 0.012,
         "boi": 0.12,
         "be": 0.24,
         "thanhPham": 0.24
       },
-      "tongLuong": 0.858,
+      "tongLuong": 0.888,
       "matBang": 0.8,
       "vanChuyen": 0.36,
       "tongChiPhi": 9.8,
-      "conLai": 2.2
+      "conLai": 2.2,
+      "caDaSua": false
     },
     {
       "thang": "2027-04",
@@ -91,18 +95,19 @@
       "nvl": 8.5,
       "chenhLech": 4.6,
       "luongCongNhan": {
-        "in": 0.21,
+        "in": 0.26,
         "canMang": 0.039,
         "phuBong": 0.013,
         "boi": 0.13,
         "be": 0.26,
         "thanhPham": 0.26
       },
-      "tongLuong": 0.912,
+      "tongLuong": 0.962,
       "matBang": 0.8,
       "vanChuyen": 0.39,
       "tongChiPhi": 10.6,
-      "conLai": 2.4
+      "conLai": 2.4,
+      "caDaSua": false
     },
     {
       "thang": "2027-05",
@@ -112,18 +117,19 @@
       "nvl": 9.1,
       "chenhLech": 4.9,
       "luongCongNhan": {
-        "in": 0.21,
+        "in": 0.28,
         "canMang": 0.042,
         "phuBong": 0.014,
         "boi": 0.14,
         "be": 0.28,
         "thanhPham": 0.28
       },
-      "tongLuong": 0.966,
+      "tongLuong": 1.0,
       "matBang": 0.8,
       "vanChuyen": 0.42,
-      "tongChiPhi": 11.3,
-      "conLai": 2.7
+      "tongChiPhi": 11.4,
+      "conLai": 2.6,
+      "caDaSua": false
     },
     {
       "thang": "2027-06",
@@ -133,18 +139,19 @@
       "nvl": 9.8,
       "chenhLech": 5.3,
       "luongCongNhan": {
-        "in": 0.21,
+        "in": 0.3,
         "canMang": 0.045,
         "phuBong": 0.015,
         "boi": 0.15,
         "be": 0.3,
         "thanhPham": 0.3
       },
-      "tongLuong": 1.0,
+      "tongLuong": 1.1,
       "matBang": 0.8,
       "vanChuyen": 0.45,
-      "tongChiPhi": 12.0,
-      "conLai": 3.0
+      "tongChiPhi": 12.1,
+      "conLai": 2.9,
+      "caDaSua": false
     },
     {
       "thang": "2027-07",
@@ -154,18 +161,19 @@
       "nvl": 10.4,
       "chenhLech": 5.6,
       "luongCongNhan": {
-        "in": 0.28,
+        "in": 0.32,
         "canMang": 0.048,
         "phuBong": 0.016,
         "boi": 0.16,
         "be": 0.32,
         "thanhPham": 0.32
       },
-      "tongLuong": 1.1,
+      "tongLuong": 1.2,
       "matBang": 0.8,
       "vanChuyen": 0.48,
-      "tongChiPhi": 12.8,
-      "conLai": 3.2
+      "tongChiPhi": 12.9,
+      "conLai": 3.1,
+      "caDaSua": false
     },
     {
       "thang": "2027-08",
@@ -175,18 +183,19 @@
       "nvl": 11.1,
       "chenhLech": 6.0,
       "luongCongNhan": {
-        "in": 0.28,
+        "in": 0.34,
         "canMang": 0.051,
         "phuBong": 0.017,
         "boi": 0.17,
         "be": 0.34,
         "thanhPham": 0.34
       },
-      "tongLuong": 1.2,
+      "tongLuong": 1.3,
       "matBang": 0.8,
       "vanChuyen": 0.51,
       "tongChiPhi": 13.6,
-      "conLai": 3.4
+      "conLai": 3.4,
+      "caDaSua": false
     },
     {
       "thang": "2027-09",
@@ -196,7 +205,7 @@
       "nvl": 11.7,
       "chenhLech": 6.3,
       "luongCongNhan": {
-        "in": 0.28,
+        "in": 0.36,
         "canMang": 0.054,
         "phuBong": 0.018,
         "boi": 0.18,
@@ -206,8 +215,9 @@
       "tongLuong": 1.3,
       "matBang": 0.8,
       "vanChuyen": 0.54,
-      "tongChiPhi": 14.3,
-      "conLai": 3.7
+      "tongChiPhi": 14.4,
+      "conLai": 3.6,
+      "caDaSua": false
     },
     {
       "thang": "2027-10",
@@ -217,18 +227,19 @@
       "nvl": 12.4,
       "chenhLech": 6.7,
       "luongCongNhan": {
-        "in": 0.28,
+        "in": 0.38,
         "canMang": 0.057,
         "phuBong": 0.019,
         "boi": 0.19,
         "be": 0.38,
         "thanhPham": 0.38
       },
-      "tongLuong": 1.3,
+      "tongLuong": 1.4,
       "matBang": 0.8,
       "vanChuyen": 0.57,
-      "tongChiPhi": 15.0,
-      "conLai": 4.0
+      "tongChiPhi": 15.1,
+      "conLai": 3.9,
+      "caDaSua": false
     },
     {
       "thang": "2027-11",
@@ -238,18 +249,19 @@
       "nvl": 13.0,
       "chenhLech": 7.0,
       "luongCongNhan": {
-        "in": 0.28,
+        "in": 0.4,
         "canMang": 0.06,
         "phuBong": 0.02,
         "boi": 0.2,
         "be": 0.4,
         "thanhPham": 0.4
       },
-      "tongLuong": 1.4,
+      "tongLuong": 1.5,
       "matBang": 0.8,
       "vanChuyen": 0.6,
-      "tongChiPhi": 15.8,
-      "conLai": 4.2
+      "tongChiPhi": 15.9,
+      "conLai": 4.1,
+      "caDaSua": false
     },
     {
       "thang": "2027-12",
@@ -259,18 +271,19 @@
       "nvl": 13.7,
       "chenhLech": 7.4,
       "luongCongNhan": {
-        "in": 0.35,
+        "in": 0.42,
         "canMang": 0.063,
         "phuBong": 0.021,
         "boi": 0.21,
         "be": 0.42,
         "thanhPham": 0.42
       },
-      "tongLuong": 1.5,
+      "tongLuong": 1.6,
       "matBang": 0.8,
       "vanChuyen": 0.63,
       "tongChiPhi": 16.6,
-      "conLai": 4.4
+      "conLai": 4.4,
+      "caDaSua": false
     },
     {
       "thang": "2028-01",
@@ -280,18 +293,19 @@
       "nvl": 14.3,
       "chenhLech": 7.7,
       "luongCongNhan": {
-        "in": 0.35,
+        "in": 0.44,
         "canMang": 0.066,
         "phuBong": 0.022,
         "boi": 0.22,
         "be": 0.44,
         "thanhPham": 0.44
       },
-      "tongLuong": 1.5,
+      "tongLuong": 1.6,
       "matBang": 0.8,
       "vanChuyen": 0.66,
-      "tongChiPhi": 17.3,
-      "conLai": 4.7
+      "tongChiPhi": 17.4,
+      "conLai": 4.6,
+      "caDaSua": false
     },
     {
       "thang": "2028-02",
@@ -301,18 +315,19 @@
       "nvl": 15.0,
       "chenhLech": 8.1,
       "luongCongNhan": {
-        "in": 0.35,
+        "in": 0.46,
         "canMang": 0.069,
         "phuBong": 0.023,
         "boi": 0.23,
         "be": 0.46,
         "thanhPham": 0.46
       },
-      "tongLuong": 1.6,
+      "tongLuong": 1.7,
       "matBang": 0.8,
       "vanChuyen": 0.69,
-      "tongChiPhi": 18.0,
-      "conLai": 5.0
+      "tongChiPhi": 18.1,
+      "conLai": 4.9,
+      "caDaSua": false
     },
     {
       "thang": "2028-03",
@@ -322,18 +337,19 @@
       "nvl": 15.6,
       "chenhLech": 8.4,
       "luongCongNhan": {
-        "in": 0.35,
+        "in": 0.48,
         "canMang": 0.072,
         "phuBong": 0.024,
         "boi": 0.24,
         "be": 0.48,
         "thanhPham": 0.48
       },
-      "tongLuong": 1.6,
+      "tongLuong": 1.8,
       "matBang": 0.8,
       "vanChuyen": 0.72,
-      "tongChiPhi": 18.8,
-      "conLai": 5.2
+      "tongChiPhi": 18.9,
+      "conLai": 5.1,
+      "caDaSua": false
     },
     {
       "thang": "2028-04",
@@ -343,18 +359,19 @@
       "nvl": 16.3,
       "chenhLech": 8.8,
       "luongCongNhan": {
-        "in": 0.35,
+        "in": 0.5,
         "canMang": 0.075,
         "phuBong": 0.025,
         "boi": 0.25,
         "be": 0.5,
         "thanhPham": 0.5
       },
-      "tongLuong": 1.7,
+      "tongLuong": 1.9,
       "matBang": 0.8,
       "vanChuyen": 0.75,
-      "tongChiPhi": 19.5,
-      "conLai": 5.5
+      "tongChiPhi": 19.7,
+      "conLai": 5.4,
+      "caDaSua": false
     },
     {
       "thang": "2028-05",
@@ -364,18 +381,19 @@
       "nvl": 16.9,
       "chenhLech": 9.1,
       "luongCongNhan": {
-        "in": 0.42,
+        "in": 0.52,
         "canMang": 0.078,
         "phuBong": 0.026,
         "boi": 0.26,
         "be": 0.52,
         "thanhPham": 0.52
       },
-      "tongLuong": 1.8,
+      "tongLuong": 1.9,
       "matBang": 0.8,
       "vanChuyen": 0.78,
-      "tongChiPhi": 20.3,
-      "conLai": 5.7
+      "tongChiPhi": 20.4,
+      "conLai": 5.6,
+      "caDaSua": false
     },
     {
       "thang": "2028-06",
@@ -385,18 +403,19 @@
       "nvl": 17.6,
       "chenhLech": 9.5,
       "luongCongNhan": {
-        "in": 0.42,
+        "in": 0.54,
         "canMang": 0.081,
         "phuBong": 0.027,
         "boi": 0.27,
         "be": 0.54,
         "thanhPham": 0.54
       },
-      "tongLuong": 1.9,
+      "tongLuong": 2.0,
       "matBang": 0.8,
       "vanChuyen": 0.81,
-      "tongChiPhi": 21.0,
-      "conLai": 6.0
+      "tongChiPhi": 21.2,
+      "conLai": 5.8,
+      "caDaSua": false
     },
     {
       "thang": "2028-07",
@@ -406,18 +425,19 @@
       "nvl": 18.2,
       "chenhLech": 9.8,
       "luongCongNhan": {
-        "in": 0.42,
+        "in": 0.56,
         "canMang": 0.084,
         "phuBong": 0.028,
         "boi": 0.28,
         "be": 0.56,
         "thanhPham": 0.56
       },
-      "tongLuong": 1.9,
+      "tongLuong": 2.1,
       "matBang": 0.8,
       "vanChuyen": 0.84,
-      "tongChiPhi": 21.8,
-      "conLai": 6.2
+      "tongChiPhi": 21.9,
+      "conLai": 6.1,
+      "caDaSua": false
     },
     {
       "thang": "2028-08",
@@ -427,18 +447,19 @@
       "nvl": 18.9,
       "chenhLech": 10.2,
       "luongCongNhan": {
-        "in": 0.42,
+        "in": 0.58,
         "canMang": 0.087,
         "phuBong": 0.029,
         "boi": 0.29,
         "be": 0.58,
         "thanhPham": 0.58
       },
-      "tongLuong": 2.0,
+      "tongLuong": 2.1,
       "matBang": 0.8,
       "vanChuyen": 0.87,
-      "tongChiPhi": 22.5,
-      "conLai": 6.5
+      "tongChiPhi": 22.7,
+      "conLai": 6.3,
+      "caDaSua": false
     },
     {
       "thang": "2028-09",
@@ -448,18 +469,19 @@
       "nvl": 19.5,
       "chenhLech": 10.5,
       "luongCongNhan": {
-        "in": 0.42,
+        "in": 0.6,
         "canMang": 0.09,
         "phuBong": 0.03,
         "boi": 0.3,
         "be": 0.6,
         "thanhPham": 0.6
       },
-      "tongLuong": 2.0,
+      "tongLuong": 2.2,
       "matBang": 0.8,
       "vanChuyen": 0.9,
-      "tongChiPhi": 23.2,
-      "conLai": 6.8
+      "tongChiPhi": 23.4,
+      "conLai": 6.6,
+      "caDaSua": false
     },
     {
       "thang": "2028-10",
@@ -469,18 +491,19 @@
       "nvl": 20.2,
       "chenhLech": 10.9,
       "luongCongNhan": {
-        "in": 0.49,
+        "in": 0.62,
         "canMang": 0.093,
         "phuBong": 0.031,
         "boi": 0.31,
         "be": 0.62,
         "thanhPham": 0.62
       },
-      "tongLuong": 2.2,
+      "tongLuong": 2.3,
       "matBang": 0.8,
       "vanChuyen": 0.93,
-      "tongChiPhi": 24.0,
-      "conLai": 7.0
+      "tongChiPhi": 24.2,
+      "conLai": 6.8,
+      "caDaSua": false
     },
     {
       "thang": "2028-11",
@@ -490,18 +513,19 @@
       "nvl": 20.8,
       "chenhLech": 11.2,
       "luongCongNhan": {
-        "in": 0.49,
+        "in": 0.64,
         "canMang": 0.096,
         "phuBong": 0.032,
         "boi": 0.32,
         "be": 0.64,
         "thanhPham": 0.64
       },
-      "tongLuong": 2.2,
+      "tongLuong": 2.4,
       "matBang": 0.8,
       "vanChuyen": 0.96,
-      "tongChiPhi": 24.8,
-      "conLai": 7.2
+      "tongChiPhi": 24.9,
+      "conLai": 7.1,
+      "caDaSua": false
     },
     {
       "thang": "2028-12",
@@ -511,18 +535,19 @@
       "nvl": 21.5,
       "chenhLech": 11.6,
       "luongCongNhan": {
-        "in": 0.49,
+        "in": 0.66,
         "canMang": 0.099,
         "phuBong": 0.033,
         "boi": 0.33,
         "be": 0.66,
         "thanhPham": 0.66
       },
-      "tongLuong": 2.3,
+      "tongLuong": 2.4,
       "matBang": 0.8,
       "vanChuyen": 0.99,
-      "tongChiPhi": 25.5,
-      "conLai": 7.5
+      "tongChiPhi": 25.7,
+      "conLai": 7.3,
+      "caDaSua": false
     },
     {
       "thang": "2029-01",
@@ -532,18 +557,19 @@
       "nvl": 22.1,
       "chenhLech": 11.9,
       "luongCongNhan": {
-        "in": 0.49,
+        "in": 0.68,
         "canMang": 0.102,
         "phuBong": 0.034,
         "boi": 0.34,
         "be": 0.68,
         "thanhPham": 0.68
       },
-      "tongLuong": 2.3,
+      "tongLuong": 2.5,
       "matBang": 0.8,
       "vanChuyen": 1.0,
-      "tongChiPhi": 26.2,
-      "conLai": 7.8
+      "tongChiPhi": 26.4,
+      "conLai": 7.6,
+      "caDaSua": false
     },
     {
       "thang": "2029-02",
@@ -553,18 +579,19 @@
       "nvl": 22.8,
       "chenhLech": 12.3,
       "luongCongNhan": {
-        "in": 0.49,
+        "in": 0.7,
         "canMang": 0.105,
         "phuBong": 0.035,
         "boi": 0.35,
         "be": 0.7,
         "thanhPham": 0.7
       },
-      "tongLuong": 2.4,
+      "tongLuong": 2.6,
       "matBang": 0.8,
       "vanChuyen": 1.1,
-      "tongChiPhi": 27.0,
-      "conLai": 8.0
+      "tongChiPhi": 27.2,
+      "conLai": 7.8,
+      "caDaSua": false
     },
     {
       "thang": "2029-03",
@@ -574,18 +601,19 @@
       "nvl": 23.4,
       "chenhLech": 12.6,
       "luongCongNhan": {
-        "in": 0.56,
+        "in": 0.72,
         "canMang": 0.108,
         "phuBong": 0.036,
         "boi": 0.36,
         "be": 0.72,
         "thanhPham": 0.72
       },
-      "tongLuong": 2.5,
+      "tongLuong": 2.7,
       "matBang": 0.8,
       "vanChuyen": 1.1,
-      "tongChiPhi": 27.8,
-      "conLai": 8.2
+      "tongChiPhi": 27.9,
+      "conLai": 8.1,
+      "caDaSua": false
     },
     {
       "thang": "2029-04",
@@ -595,18 +623,19 @@
       "nvl": 24.1,
       "chenhLech": 13.0,
       "luongCongNhan": {
-        "in": 0.56,
+        "in": 0.74,
         "canMang": 0.111,
         "phuBong": 0.037,
         "boi": 0.37,
         "be": 0.74,
         "thanhPham": 0.74
       },
-      "tongLuong": 2.6,
+      "tongLuong": 2.7,
       "matBang": 0.8,
       "vanChuyen": 1.1,
-      "tongChiPhi": 28.5,
-      "conLai": 8.5
+      "tongChiPhi": 28.7,
+      "conLai": 8.3,
+      "caDaSua": false
     },
     {
       "thang": "2029-05",
@@ -616,18 +645,19 @@
       "nvl": 24.7,
       "chenhLech": 13.3,
       "luongCongNhan": {
-        "in": 0.56,
+        "in": 0.76,
         "canMang": 0.114,
         "phuBong": 0.038,
         "boi": 0.38,
         "be": 0.76,
         "thanhPham": 0.76
       },
-      "tongLuong": 2.6,
+      "tongLuong": 2.8,
       "matBang": 0.8,
       "vanChuyen": 1.1,
-      "tongChiPhi": 29.3,
-      "conLai": 8.7
+      "tongChiPhi": 29.5,
+      "conLai": 8.5,
+      "caDaSua": false
     },
     {
       "thang": "2029-06",
@@ -637,18 +667,19 @@
       "nvl": 25.4,
       "chenhLech": 13.7,
       "luongCongNhan": {
-        "in": 0.56,
+        "in": 0.78,
         "canMang": 0.117,
         "phuBong": 0.039,
         "boi": 0.39,
         "be": 0.78,
         "thanhPham": 0.78
       },
-      "tongLuong": 2.7,
+      "tongLuong": 2.9,
       "matBang": 0.8,
       "vanChuyen": 1.2,
-      "tongChiPhi": 30.0,
-      "conLai": 9.0
+      "tongChiPhi": 30.2,
+      "conLai": 8.8,
+      "caDaSua": false
     },
     {
       "thang": "2029-07",
@@ -658,18 +689,19 @@
       "nvl": 26.0,
       "chenhLech": 14.0,
       "luongCongNhan": {
-        "in": 0.56,
+        "in": 0.8,
         "canMang": 0.12,
         "phuBong": 0.04,
         "boi": 0.4,
         "be": 0.8,
         "thanhPham": 0.8
       },
-      "tongLuong": 2.7,
+      "tongLuong": 3.0,
       "matBang": 0.8,
       "vanChuyen": 1.2,
-      "tongChiPhi": 30.7,
-      "conLai": 9.3
+      "tongChiPhi": 31.0,
+      "conLai": 9.0,
+      "caDaSua": false
     }
   ]
 }
