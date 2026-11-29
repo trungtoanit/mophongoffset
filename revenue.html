@@ -9,19 +9,28 @@
   <script>requireAuth();</script>
   <style>
     nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
-    .toolbar { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin: 8px 0 20px; }
-    .toolbar label { display: flex; flex-direction: column; gap: 4px; margin: 0; }
-    .toolbar input { width: 140px; }
-    .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-    th, td { padding: 10px 14px; border-bottom: 1px solid #eef0f3; text-align: right; }
-    th:first-child, td:first-child { text-align: left; }
-    td:first-child { color: #6b7280; }
-    thead th { color: #6b7280; font-weight: 600; font-size: 13px; background: #f9fafb; position: sticky; top: 0; }
+    .content { max-width: 1200px; }
+    fieldset { border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; margin: 0 0 14px; padding: 10px 16px 14px; }
+    legend { font-size: 13px; font-weight: 700; color: #6b7280; padding: 0 6px; }
+    .toolbar { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; }
+    .toolbar label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; }
+    .toolbar input { width: 130px; }
+    .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
+    .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th, td { padding: 9px 12px; border-bottom: 1px solid #eef0f3; text-align: right; }
+    th.l, td.l { text-align: left; }
+    td.muted2 { color: #6b7280; }
+    thead th { color: #6b7280; font-weight: 600; font-size: 13px; background: #f9fafb; }
+    thead tr:first-child th[colspan] { text-align: center; border-bottom: 1px solid #e5e7eb; }
+    .grp { border-left: 1px solid #e5e7eb; }
     tbody tr:nth-child(even) { background: #fbfcfd; }
     tbody tr:hover { background: #eef4ff; }
-    tfoot td { font-weight: 700; background: #f9fafb; border-bottom: 0; color: #1d2330; }
-    .up { color: #15803d; }
+    tfoot td { font-weight: 700; background: #f9fafb; border-bottom: 0; }
+    .b { font-weight: 600; }
+    tbody tr.now, tbody tr.now:hover { background: #fff7d6; font-weight: 700; box-shadow: inset 4px 0 0 #f59e0b; }
+    tbody tr.now td { color: #1d2330; }
+    .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -33,18 +42,41 @@
     <h1>Doanh thu Offset</h1>
     <p class="muted">Doanh thu tăng đều mỗi tháng · đơn vị: tỷ đồng</p>
 
-    <div class="toolbar">
-      <label>Tháng bắt đầu <input type="month" id="start" value="2026-01"></label>
-      <label>Từ (tỷ) <input type="number" id="from" value="10" min="0" step="1"></label>
-      <label>Đến (tỷ) <input type="number" id="to" value="40" min="0" step="1"></label>
-      <label>Bước nhảy / tháng (tỷ) <input type="number" id="step" value="1" min="0.1" step="0.1"></label>
-    </div>
+    <fieldset>
+      <legend>Doanh thu</legend>
+      <div class="toolbar">
+        <label>Tháng bắt đầu <input type="month" id="start"></label>
+        <label>Từ (tỷ) <input type="number" id="from" min="0" step="1"></label>
+        <label>Đến (tỷ) <input type="number" id="to" min="0" step="1"></label>
+        <label>Bước nhảy / tháng (tỷ) <input type="number" id="step" min="0.1" step="0.1"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Chi phí</legend>
+      <div class="toolbar">
+        <label>NVL – Tem (% DT) <input type="number" id="tem" min="0" step="0.5"></label>
+        <label>NVL – Sóng (% DT) <input type="number" id="song" min="0" step="0.5"></label>
+        <label>NVL – Màng (% DT) <input type="number" id="mang" min="0" step="0.5"></label>
+        <label>Mặt bằng (tỷ / tháng) <input type="number" id="matbang" min="0" step="0.05"></label>
+        <label>Vận chuyển (% DT) <input type="number" id="vanchuyen" min="0" step="0.5"></label>
+        <button type="button" class="link" id="reset" style="margin-bottom:10px">Khôi phục mặc định</button>
+      </div>
+    </fieldset>
+    <p class="note">Tỷ lệ NVL và tiền mặt bằng đang là số tạm tính — sửa ở ô trên, bảng tự tính lại và lưu trên trình duyệt này.</p>
 
     <div class="panel">
       <table>
-        <thead><tr><th>STT</th><th style="text-align:left">Tháng</th><th>Doanh thu (tỷ)</th><th>Tăng so với tháng trước</th><th>Lũy kế (tỷ)</th></tr></thead>
+        <thead>
+          <tr>
+            <th rowspan="2" class="l">STT</th><th rowspan="2" class="l">Tháng</th><th rowspan="2">Doanh thu</th>
+            <th colspan="4" class="grp">NVL</th>
+            <th rowspan="2" class="grp">Mặt bằng</th><th rowspan="2" id="hVC">Vận chuyển</th>
+            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th>
+          </tr>
+          <tr><th class="grp">Tem</th><th>Sóng</th><th>Màng</th><th>Cộng NVL</th></tr>
+        </thead>
         <tbody id="rows"></tbody>
-        <tfoot><tr><td colspan="2" style="text-align:left">Tổng cộng <span id="months"></span></td><td id="total"></td><td></td><td id="cum"></td></tr></tfoot>
+        <tfoot id="foot"></tfoot>
       </table>
     </div>
   </main>
@@ -52,29 +84,57 @@
   <script>
     document.getElementById("user").textContent = currentUser();
     const $ = (id) => document.getElementById(id);
-    const fmt = (n) => n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+    const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, tem: 5, song: 20, mang: 10, matbang: 0.3, vanchuyen: 3 };
+    const KEYS = Object.keys(DEFAULTS), STORE = "mophong_revenue_settings";
+
+    function load() {
+      let s = {};
+      try { s = JSON.parse(localStorage.getItem(STORE)) || {}; } catch {}
+      KEYS.forEach(k => $(k).value = s[k] ?? DEFAULTS[k]);
+    }
+    const num = (id) => Math.max(0, +$(id).value || 0);
 
     function render() {
-      const [y, m] = ($("start").value || "2026-01").split("-").map(Number);
+      localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(KEYS.map(k => [k, $(k).value]))));
+      const [y, m] = ($("start").value || DEFAULTS.start).split("-").map(Number);
       const from = +$("from").value, to = +$("to").value, step = Math.abs(+$("step").value) || 1;
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
-      let cum = 0, html = "";
+      const p = { tem: num("tem") / 100, song: num("song") / 100, mang: num("mang") / 100, vc: num("vanchuyen") / 100 };
+      const mb = num("matbang");
+      $("hVC").textContent = `Vận chuyển ${$("vanchuyen").value || 0}%`;
+
+      const sum = { dt: 0, tem: 0, song: 0, mang: 0, nvl: 0, mb: 0, vc: 0, cp: 0, con: 0 };
+      let html = "";
+      const today = new Date();
       for (let i = 0; i < n; i++) {
         const d = new Date(y, m - 1 + i, 1);
-        const value = +(from + dir * step * i).toFixed(2);
-        cum = +(cum + value).toFixed(2);
-        const delta = i ? `<span class="up">${dir > 0 ? "+" : "−"}${fmt(step)}</span>` : "—";
-        html += `<tr><td>${i + 1}</td><td style="text-align:left;color:#1d2330">${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}</td><td>${fmt(value)}</td><td>${delta}</td><td>${fmt(cum)}</td></tr>`;
+        const dt = from + dir * step * i;
+        const r = { dt, tem: dt * p.tem, song: dt * p.song, mang: dt * p.mang, mb, vc: dt * p.vc };
+        r.nvl = r.tem + r.song + r.mang;
+        r.cp = r.nvl + r.mb + r.vc;
+        r.con = r.dt - r.cp;
+        for (const k in sum) sum[k] += r[k];
+        const isNow = d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+        html += row(`<td class="l muted2">${i + 1}</td><td class="l">${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>`, r, isNow);
       }
       $("rows").innerHTML = html;
-      $("months").textContent = `(${n} tháng)`;
-      $("total").textContent = fmt(cum);
-      $("cum").textContent = fmt(cum);
+      $("foot").innerHTML = row(`<td class="l" colspan="2">Tổng cộng (${n} tháng)</td>`, sum);
     }
 
-    ["start", "from", "to", "step"].forEach(id => $(id).addEventListener("input", render));
+    function row(head, r, isNow) {
+      return `<tr${isNow ? ' class="now" id="now"' : ""}>${head}<td class="b">${fmt(r.dt)}</td>
+        <td class="grp">${fmt(r.tem)}</td><td>${fmt(r.song)}</td><td>${fmt(r.mang)}</td><td class="b">${fmt(r.nvl)}</td>
+        <td class="grp">${fmt(r.mb)}</td><td>${fmt(r.vc)}</td>
+        <td class="grp b">${fmt(r.cp)}</td><td class="b"${r.con < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.con)}</td></tr>`;
+    }
+
+    load();
+    KEYS.forEach(k => $(k).addEventListener("input", render));
+    $("reset").addEventListener("click", () => { localStorage.removeItem(STORE); load(); render(); });
     render();
+    $("now")?.scrollIntoView({ block: "center" });
   </script>
 </body>
 </html>
