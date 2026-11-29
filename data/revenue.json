@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:52:18.995Z",
+  "updatedAt": "2026-11-29T14:53:32.138Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -106,7 +106,7 @@
       "nghiemThu": "2027-01"
     },
     {
-      "thang": "2027-01",
+      "thang": "2026-12",
       "machineId": "m8",
       "icon": "🧩",
       "ten": "Máy dán 1 mảnh",
@@ -210,9 +210,9 @@
       "tongChiPhi": 8.5,
       "conLai": 0.544,
       "taiChinh": 1.2,
-      "gopMay": 0.512,
-      "conNoMay": 7.9,
-      "dongTien": -1.2,
+      "gopMay": 0.812,
+      "conNoMay": 10.6,
+      "dongTien": -1.5,
       "luongCongNhan": {
         "in": 0.18,
         "canMang": 0.027,
@@ -248,8 +248,8 @@
       "conLai": 0.437,
       "taiChinh": 1.2,
       "gopMay": 1.2,
-      "conNoMay": 9.8,
-      "dongTien": -2,
+      "conNoMay": 9.6,
+      "dongTien": -1.9,
       "luongCongNhan": {
         "in": 0.21,
         "canMang": 0.03,
@@ -285,7 +285,7 @@
       "conLai": 1.4,
       "taiChinh": 1.2,
       "gopMay": 1.2,
-      "conNoMay": 8.7,
+      "conNoMay": 8.4,
       "dongTien": -0.966,
       "luongCongNhan": {
         "in": 0.22,
@@ -322,7 +322,7 @@
       "conLai": 1.6,
       "taiChinh": 1.2,
       "gopMay": 1.2,
-      "conNoMay": 7.5,
+      "conNoMay": 7.3,
       "dongTien": -0.75,
       "luongCongNhan": {
         "in": 0.24,
@@ -359,7 +359,7 @@
       "conLai": 1.8,
       "taiChinh": 1.2,
       "gopMay": 1.5,
-      "conNoMay": 14.6,
+      "conNoMay": 14.4,
       "dongTien": -0.904,
       "luongCongNhan": {
         "in": 0.26,
@@ -396,7 +396,7 @@
       "conLai": 2.1,
       "taiChinh": 1.2,
       "gopMay": 1.8,
-      "conNoMay": 12.8,
+      "conNoMay": 12.6,
       "dongTien": -0.946,
       "luongCongNhan": {
         "in": 0.28,
@@ -433,7 +433,7 @@
       "conLai": 2.3,
       "taiChinh": 1.2,
       "gopMay": 1.6,
-      "conNoMay": 11.3,
+      "conNoMay": 11.1,
       "dongTien": -0.48,
       "luongCongNhan": {
         "in": 0.3,
@@ -470,7 +470,7 @@
       "conLai": 2.5,
       "taiChinh": 1.2,
       "gopMay": 1.6,
-      "conNoMay": 9.7,
+      "conNoMay": 9.5,
       "dongTien": -0.264,
       "luongCongNhan": {
         "in": 0.32,
@@ -507,7 +507,7 @@
       "conLai": 2.7,
       "taiChinh": 1.2,
       "gopMay": 1.3,
-      "conNoMay": 8.4,
+      "conNoMay": 8.2,
       "dongTien": 0.165,
       "luongCongNhan": {
         "in": 0.34,
@@ -544,7 +544,7 @@
       "conLai": 2.9,
       "taiChinh": 1.2,
       "gopMay": 1.3,
-      "conNoMay": 7,
+      "conNoMay": 6.8,
       "dongTien": 0.381,
       "luongCongNhan": {
         "in": 0.36,
@@ -581,7 +581,7 @@
       "conLai": 3.1,
       "taiChinh": 1.2,
       "gopMay": 1.3,
-      "conNoMay": 10.7,
+      "conNoMay": 10.5,
       "dongTien": 0.597,
       "luongCongNhan": {
         "in": 0.38,
@@ -618,7 +618,7 @@
       "conLai": 3.4,
       "taiChinh": 1.2,
       "gopMay": 1.8,
-      "conNoMay": 8.9,
+      "conNoMay": 8.7,
       "dongTien": 0.396,
       "luongCongNhan": {
         "in": 0.4,
@@ -655,7 +655,7 @@
       "conLai": 3.6,
       "taiChinh": 1.2,
       "gopMay": 1.8,
-      "conNoMay": 7.2,
+      "conNoMay": 6.9,
       "dongTien": 0.612,
       "luongCongNhan": {
         "in": 0.42,
@@ -691,9 +691,9 @@
       "tongChiPhi": 18.2,
       "conLai": 3.8,
       "taiChinh": 1.2,
-      "gopMay": 1.3,
+      "gopMay": 1.1,
       "conNoMay": 5.8,
-      "dongTien": 1.3,
+      "dongTien": 1.5,
       "luongCongNhan": {
         "in": 0.44,
         "canMang": 0.066,
@@ -1456,6 +1456,23 @@
       "nghiemThu": "2026-08"
     },
     {
+      "thang": "2026-12",
+      "machineId": "m8",
+      "icon": "🧩",
+      "ten": "Máy dán 1 mảnh",
+      "soMay": 1,
+      "giaMay": 3,
+      "dienGiai": "Máy DGM 1200mm",
+      "traTruoc": 0.3,
+      "tuDong": false,
+      "tong": 3,
+      "soThang": 12,
+      "gopThang": 0.225,
+      "tu": "2027-01",
+      "den": "2027-12",
+      "nghiemThu": "2027-01"
+    },
+    {
       "thang": "2027-01",
       "machineId": "m5",
       "icon": "✋",
@@ -1469,23 +1486,6 @@
       "gopThang": 0.035,
       "tu": "2027-02",
       "den": "2027-07",
-      "nghiemThu": "2027-02"
-    },
-    {
-      "thang": "2027-01",
-      "machineId": "m8",
-      "icon": "🧩",
-      "ten": "Máy dán 1 mảnh",
-      "soMay": 1,
-      "giaMay": 3,
-      "dienGiai": "Máy DGM 1200mm",
-      "traTruoc": 0.3,
-      "tuDong": false,
-      "tong": 3,
-      "soThang": 12,
-      "gopThang": 0.225,
-      "tu": "2027-02",
-      "den": "2028-01",
       "nghiemThu": "2027-02"
     },
     {
