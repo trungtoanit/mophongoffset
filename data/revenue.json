@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:14:18.260Z",
+  "updatedAt": "2026-11-29T14:16:17.108Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -77,9 +77,9 @@
     },
     {
       "thang": "2026-11",
-      "machineId": "m8",
-      "icon": "🧩",
-      "ten": "Máy dán 1 mảnh",
+      "machineId": "m5",
+      "icon": "✋",
+      "ten": "Máy bế tay",
       "soMay": 1,
       "giaMay": 5,
       "dienGiai": "Máy DGM 1200mm"
@@ -1145,9 +1145,9 @@
     },
     {
       "thang": "2026-11",
-      "machineId": "m8",
-      "icon": "🧩",
-      "ten": "Máy dán 1 mảnh",
+      "machineId": "m5",
+      "icon": "✋",
+      "ten": "Máy bế tay",
       "soMay": 1,
       "giaMay": 5,
       "dienGiai": "Máy DGM 1200mm",
