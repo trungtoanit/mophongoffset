@@ -76,7 +76,7 @@
           </div>
           <div class="sub">Lương công nhân (tỷ / tháng)</div>
           <div class="grid g6">
-            <label>In<input type="number" id="lIn" min="0" step="0.1"></label>
+            <label>In (tr/ca)<input type="number" id="lInCa" min="0" step="5"></label>
             <label>Cán màng<input type="number" id="lCanMang" min="0" step="0.1"></label>
             <label>Phủ<input type="number" id="lPhu" min="0" step="0.1"></label>
             <label>Bồi<input type="number" id="lBoi" min="0" step="0.1"></label>
@@ -94,7 +94,7 @@
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
     </div>
-    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in).</p>
+    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Lương In = số ca in × <span id="nInCa">70</span> triệu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in).</p>
     <p class="warn" id="caWarn" hidden></p>
 
     <div class="panel">
@@ -120,8 +120,8 @@
     const $ = (id) => document.getElementById(id);
     const r1 = (n) => Math.round(n * 10) / 10;
     const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lIn: 0, lCanMang: 0, lPhu: 0, lBoi: 0, lBe: 0, lThanhPham: 0 };
-    const LUONG = [["lIn", "in"], ["lCanMang", "canMang"], ["lPhu", "phu"], ["lBoi", "boi"], ["lBe", "be"], ["lThanhPham", "thanhPham"]];
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lInCa: 70, lCanMang: 0, lPhu: 0, lBoi: 0, lBe: 0, lThanhPham: 0 };
+    const LUONG = [["lInCa", "in"], ["lCanMang", "canMang"], ["lPhu", "phu"], ["lBoi", "boi"], ["lBe", "be"], ["lThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
     const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
@@ -146,13 +146,15 @@
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
       const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), dtmay = num("dtmay") || 1;
-      const luong = Object.fromEntries(LUONG.map(([id, k]) => [k, num(id)]));
-      const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
+      const luongKhac = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id)]));  // tỷ / tháng
+      const inMoiCa = num("lInCa") / 1000;                                                   // triệu → tỷ
       rows = Array.from({ length: n }, (_, i) => {
         const d = new Date(y, m - 1 + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
         const dt = from + dir * step * i, may = Math.ceil(dt / dtmay - 1e-9);
-        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: caIn[key] ?? may, nvl: dt * nvl, luong: { ...luong }, tongLuong, matBang: mb, vanChuyen: dt * vc };
+        const ca = caIn[key] ?? may, luong = { in: ca * inMoiCa, ...luongKhac };
+        const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
+        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: ca, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc };
         r.chenhLech = r.doanhThu - r.nvl;
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen;
         r.conLai = r.doanhThu - r.tongChiPhi;
@@ -164,6 +166,7 @@
     function render() {
       compute();
       $("hNVL").textContent = `NVL ${$("nvl").value || 0}%`; $("hNVL").title = "NVL: tem, sóng, màng";
+      $("nInCa").textContent = $("lInCa").value || 0;
       $("hVC").textContent = `VC(${$("vanchuyen").value || 0}%)`;
       const today = new Date(), nowKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
       $("rows").innerHTML = rows.map((r, i) => {
@@ -199,8 +202,9 @@
       el.classList.toggle("bad", !ok);
       if (!ok) { setStatus(`Số ca in phải là số nguyên nhỏ hơn ${2 * may} (2 × ${may} máy) — chưa lưu`, "err"); return; }
       if (ca === may) delete caIn[el.dataset.k]; else caIn[el.dataset.k] = ca;
-      row.soCaIn = ca;
-      renderFoot();
+      render();  // lương In phụ thuộc số ca in → tính lại cả dòng
+      const again = document.querySelector(`.ca[data-k="${el.dataset.k}"]`);
+      again?.focus();
       scheduleSave();
     });
 
