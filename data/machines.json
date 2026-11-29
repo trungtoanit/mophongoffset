@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:15:37.311Z",
+  "updatedAt": "2026-11-29T14:15:47.907Z",
   "updatedBy": "admin",
   "machines": [
     {
@@ -77,9 +77,9 @@
     {
       "id": "m1795961736106",
       "icon": "🔧",
-      "ten": "Máy mới",
+      "ten": "Máy dán cửa sổ suppo",
       "soLuong": 0,
-      "giaMay": 0
+      "giaMay": 1
     }
   ]
 }
