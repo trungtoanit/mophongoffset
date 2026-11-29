@@ -131,6 +131,16 @@
     td.dongtien { color: #047857; }
     td.dongtien.am { color: #dc2626; }
     .mbcell { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted #9ca3af; }
+    .clbtn { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; }
+    .cldetail { width: 380px; }
+    .cldetail td.num { text-align: right; font-weight: 600; white-space: nowrap; }
+    .cldetail tr.pos td { font-weight: 800; color: #1e40af; }
+    .cldetail tr.subrow td { padding-top: 1px; padding-bottom: 1px; color: #6b7280; font-size: 11px; }
+    .cldetail tr.subrow td.num { font-weight: 400; }
+    .cldetail tr.tot td { border-top: 2px solid #e5e7eb; font-weight: 800; }
+    .cldetail tr.res td { background: #ecfdf5; color: #065f46; font-weight: 800; font-size: 13px; }
+    .cldetail tr.res.am td { background: #fef2f2; color: #dc2626; }
+    .cldetail tr.after td { color: #6b7280; }
     .ttcell { font: inherit; color: #9ca3af; cursor: pointer; text-decoration: underline dotted #9ca3af; }
     .ttcell.edited { color: #1d4ed8; font-weight: 700; }
     .mbcell.edited { color: #1d4ed8; font-weight: 700; }
@@ -355,7 +365,7 @@
           <td class="cacell"><span class="castep${r.caDaSua ? " edited" : ""}" data-k="${r.thang}" title="${r.caDaSua ? "Đã sửa — " : ""}Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng"><button type="button" class="cab" data-d="-1" title="Bớt 1 ca">−</button><b class="caval">${r.soCaIn}</b><button type="button" class="cab" data-d="1" title="Thêm 1 ca">+</button>${r.caDaSua ? '<button type="button" class="cab rs" data-d="0" title="Về mặc định theo doanh thu">↺</button>' : ""}</span>${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">!${r.caTrong}</span>` : ""}</td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="b">${fmt(r.chenhLechF)}</td><td class="b tdt">${fmt(r.tongChenhLech)}</td><td class="grp"><button type="button" class="link mbcell${r.mbSua ? " edited" : ""}" data-k="${r.thang}" title="${r.mbSua ? "Đã sửa riêng tháng này — " : ""}Bấm để đổi mặt bằng tháng ${mmyy(r.thang)}">${fmt(r.matBang)}</button></td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b${r.thucTra > 0 ? " muted2" : ""}"${r.thucTra > 0 ? ' style="text-decoration:line-through"' : ""}>${fmt(r.tongLuong)}</td><td><button type="button" class="link ttcell${r.thucTra > 0 ? " edited" : ""}" data-k="${r.thang}" title="Bấm để nhập lương thực trả tháng ${mmyy(r.thang)}">${r.thucTra > 0 ? fmt(r.thucTra) : "0"}</button></td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
-          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b conlai${r.conLai < 0 ? " am" : ""}">${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}">${fmt(r.dongTien)}</td></tr>`;
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b conlai${r.conLai < 0 ? " am" : ""}"><button type="button" class="link clbtn" data-k="${r.thang}" title="Bấm để xem bảng kê">${fmt(r.conLai)}</button></td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}">${fmt(r.dongTien)}</td></tr>`;
       }).join("");
       renderFoot();
     }
@@ -649,6 +659,40 @@
       });
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".buypop")) closeBuy(); });
+
+    // bấm ô Còn lại → bảng kê doanh thu − chi phí của tháng
+    $("rows").addEventListener("click", (e) => {
+      const btn = e.target.closest(".clbtn"); if (!btn) return;
+      e.stopPropagation(); closeBuy();
+      const r = rows.find(x => x.thang === btn.dataset.k); if (!r) return;
+      const pct = (id) => `${$(id).value || 0}%`;
+      const names = { in: "In", canMang: "Cán màng", phuBong: "Phủ bóng", boi: "Bồi", be: "Bế", thanhPham: "Thành phẩm" };
+      const line = (label, v, cls = "", note = "") => `<tr class="${cls}"><td class="l">${label}${note ? `<div class="muted2">${note}</div>` : ""}</td><td class="num">${v}</td></tr>`;
+      const minus = (v) => `− ${fmt(v)}`;
+      const luongRows = r.thucTra > 0
+        ? line("Lương công nhân (thực trả)", minus(r.thucTra), "", `Cộng lương theo % là ${fmt(r.tongLuong)} — đang dùng số thực trả`)
+        : line("Lương công nhân", minus(r.tongLuong)) + LUONG.map(([, k]) => line(`<span class="sub">· ${names[k]}</span>`, fmt(r.luong[k]), "subrow")).join("");
+      const pop = document.createElement("div"); pop.className = "buypop gopdetail cldetail";
+      pop.innerHTML = `<div class="t">Bảng kê tháng ${mmyyyy(r.thang)}</div>
+        <table><tbody>
+          ${line("Doanh thu Offset", fmt(r.doanhThu), "pos")}
+          ${line(`NVL ${pct("nvl")}`, minus(r.nvl), "", "tem, sóng, màng · trên doanh thu Offset")}
+          ${luongRows}
+          ${line(`Mặt bằng${r.mbSua ? " (sửa riêng)" : ""}`, minus(r.matBang))}
+          ${line(`Vận chuyển ${pct("vanchuyen")}`, minus(r.vanChuyen), "", `trên tổng doanh thu ${fmt(r.tongDoanhThu)}`)}
+          ${line(`Chi phí quản lý ${pct("quanly")}`, minus(r.quanLy), "", `trên tổng doanh thu ${fmt(r.tongDoanhThu)}`)}
+          ${line("Tổng chi phí", minus(r.tongChiPhi), "tot")}
+          ${line("Còn lại", fmt(r.conLai), "res" + (r.conLai < 0 ? " am" : ""))}
+          ${line("Tài chính", minus(r.taiChinh), "after")}
+          ${line("Góp máy", minus(r.gopMay), "after")}
+          ${line("Dòng tiền", fmt(r.dongTien), "res" + (r.dongTien < 0 ? " am" : ""))}
+        </tbody></table>`;
+      document.body.appendChild(pop);
+      const b = btn.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, b.right - pop.offsetWidth)) + "px";
+      pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
+      pop.addEventListener("click", (ev) => ev.stopPropagation());
+    });
 
     // bấm ô Thực trả → nhập lương thực trả (0 = dùng cộng lương)
     $("rows").addEventListener("click", (e) => {
