@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mô phỏng Offset</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+</head>
+<body>
+  <header class="topbar">
+    <strong>Mô phỏng Offset</strong>
+    <span>Xin chào, <b id="user"></b> · <button class="link" onclick="logout()">Đăng xuất</button></span>
+  </header>
+  <main class="content">
+    <h1>Trang chủ</h1>
+    <p class="muted">Đăng nhập thành công. Nội dung mô phỏng sẽ được thêm tại đây.</p>
+  </main>
+  <script>document.getElementById("user").textContent = currentUser();</script>
+</body>
+</html>

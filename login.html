@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập – Mô phỏng Offset</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>if (currentUser()) location.replace("index.html");</script>
+</head>
+<body class="center">
+  <form id="loginForm" class="card" autocomplete="on">
+    <h1>Mô phỏng Offset</h1>
+    <p class="muted">Đăng nhập để tiếp tục</p>
+    <label for="username">Tên đăng nhập</label>
+    <input id="username" name="username" autocomplete="username" required autofocus>
+    <label for="password">Mật khẩu</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <p id="error" class="error" role="alert" hidden>Sai tên đăng nhập hoặc mật khẩu.</p>
+    <button type="submit">Đăng nhập</button>
+  </form>
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ok = await login(e.target.username.value, e.target.password.value);
+      if (ok) location.replace("index.html");
+      else {
+        document.getElementById("error").hidden = false;
+        e.target.password.value = "";
+        e.target.password.focus();
+      }
+    });
+  </script>
+</body>
+</html>
