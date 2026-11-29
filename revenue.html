@@ -233,7 +233,7 @@
       if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
       return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
     };
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtca: 3, dtflexo: 10, pclF: 20, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, tratruoc: 0, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
+    const DEFAULTS = { start: "2026-11", from: 8, to: 40, step: 1, dtca: 3, dtflexo: 10, pclF: 20, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, tratruoc: 0, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
     const LUONG = [["pIn", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";

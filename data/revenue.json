@@ -3,8 +3,8 @@
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
-    "start": "2027-01",
-    "from": 10,
+    "start": "2026-11",
+    "from": 8,
     "to": 40,
     "step": 1,
     "dtca": 3,
