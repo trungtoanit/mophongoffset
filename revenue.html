@@ -243,7 +243,7 @@
             <th rowspan="2" class="grp" id="hNVL">NVL</th><th rowspan="2" id="hNVLF" title="NVL Flexo = Doanh thu F − Chênh lệch F">NVL F</th><th rowspan="2" title="Chênh lệch Offset = Doanh thu − NVL">Chênh lệch O</th><th rowspan="2" id="hClF" title="Chênh lệch Flexo = % Doanh thu F">Chênh lệch F</th><th rowspan="2" title="Chênh lệch O + Chênh lệch F">Tổng chênh lệch</th>
             <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="8" class="grp">Lương công nhân</th>
-            <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hDien" title="Tiền điện = % × Tổng doanh thu">Điện</th><th rowspan="2" id="hHH" title="Hoa hồng = % × Doanh thu Offset">Hoa hồng</th>
+            <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hDien" title="Tiền điện = % × Tổng doanh thu">Điện</th><th rowspan="2" id="hHH" title="Hoa hồng = % × Tổng doanh thu">Hoa hồng</th>
             <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2" title="Tổng doanh thu (Offset + Flexo) − Tổng chi phí. Bấm số để xem bảng kê">Còn lại</th><th rowspan="2" class="grp" title="Bấm để quản lý danh sách tài chính"><button type="button" class="link hgop" id="openTC">Tài chính ▾</button></th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th><th rowspan="2" class="grp" title="Còn lại − Tài chính − Góp máy">Dòng tiền</th>
           </tr>
           <tr><th class="grp" id="hIn">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th><th title="Lương thực trả tháng đó; để 0 thì dùng Cộng lương. Bấm ô để nhập">Thực trả</th></tr>
@@ -338,7 +338,7 @@
         // mặc định lương In = % doanh thu; tháng nào sửa số ca thì = số ca × tiền/ca
         const luong = { in: sua ? ca * inMoiCa : dt * pIn, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
-        const r = { thang: key, doanhThu: dt, doanhThuF: dtF, tongDoanhThu: dt + dtF, soMayIn: may, mayChay: Math.ceil(ca / 2), caTrong: Math.ceil(ca / 2) * 2 - ca, mayDuPhong: ca > 0 ? 1 : 0, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mbIn[key] ?? mb, mbSua: key in mbIn, vanChuyen: (dt + dtF) * vc, tienDien: (dt + dtF) * pDien, hoaHong: dt * pHH, thucTra: +thucTra[key] || 0 };
+        const r = { thang: key, doanhThu: dt, doanhThuF: dtF, tongDoanhThu: dt + dtF, soMayIn: may, mayChay: Math.ceil(ca / 2), caTrong: Math.ceil(ca / 2) * 2 - ca, mayDuPhong: ca > 0 ? 1 : 0, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mbIn[key] ?? mb, mbSua: key in mbIn, vanChuyen: (dt + dtF) * vc, tienDien: (dt + dtF) * pDien, hoaHong: (dt + dtF) * pHH, thucTra: +thucTra[key] || 0 };
         r.chenhLech = r.doanhThu - r.nvl;
         r.chenhLechF = r.doanhThuF * pclF;
         r.nvlF = r.doanhThuF - r.chenhLechF;  // NVL Flexo = phần còn lại sau chênh lệch F (80%)
@@ -741,7 +741,7 @@
           ${line(`Mặt bằng${r.mbSua ? " (sửa riêng)" : ""}`, minus(r.matBang))}
           ${line(`Vận chuyển ${pct("vanchuyen")}`, minus(r.vanChuyen), "", `trên tổng doanh thu ${fmt(r.tongDoanhThu)}`)}
           ${line(`Tiền điện ${pct("dien")}`, minus(r.tienDien), "", `trên tổng doanh thu ${fmt(r.tongDoanhThu)}`)}
-          ${line(`Hoa hồng ${pct("hoahong")}`, minus(r.hoaHong), "", `trên doanh thu Offset ${fmt(r.doanhThu)}`)}
+          ${line(`Hoa hồng ${pct("hoahong")}`, minus(r.hoaHong), "", `trên tổng doanh thu ${fmt(r.tongDoanhThu)}`)}
           ${line("Tổng chi phí", minus(r.tongChiPhi), "tot")}
           ${line("Còn lại", fmt(r.conLai), "res" + (r.conLai < 0 ? " am" : ""))}
           ${line("Tài chính", minus(r.taiChinh), "after")}
