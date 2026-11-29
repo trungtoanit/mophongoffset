@@ -86,15 +86,17 @@
     .dlgbody { max-height: calc(100vh - 32px - 52px); overflow: auto; }
     .dlg table thead th { position: sticky; top: 0; }
     .cfg.sel { width: auto; text-align: left; }
+    .cfg.nt { border-color: #a7f3d0; background: #ecfdf5; }
     .cfg.vnd { width: 120px; }
     .chartbox { position: relative; padding: 10px 16px 4px; border-bottom: 1px solid #e5e7eb; }
     .ctitle { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
     .ctitle .muted2 { font-weight: 400; font-size: 12px; }
     .ctitle .lg { margin-left: 12px; color: #374151; white-space: nowrap; }
     .ctitle .lg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-    #buyChart { width: 100%; height: auto; display: block; }
+    #buyChart { width: 100%; height: 150px; display: block; }
     .ctip { position: absolute; transform: translate(-50%, -100%); background: #1d2330; color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; z-index: 3; }
     .cfg.note { width: 170px; text-align: left; }
+    .cfg.note:not(:placeholder-shown) { font-weight: 700; color: #1d2330; background: #eef4ff; border-color: #93c5fd; }
     #buyRows tr.yr td { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 12px; padding: 4px 8px; text-align: left; }
     #buyRows tr.before td { background: #fffbeb; }
     #buyRows tr.flash td { background: #dbeafe !important; transition: background .6s; }
@@ -176,11 +178,11 @@
     </div>
 
     <dialog id="buyDlg" class="dlg">
-      <div class="dlghead"><b>Lịch sử mua máy</b><span class="muted2">Trả trước tính vào tháng mua, phần còn lại trả chậm đều trong các tháng kế tiếp. Sửa ô rồi Enter.</span><button type="button" id="addBuy" class="addbuy">＋ Thêm máy</button><button type="button" class="link" id="closeBuy">Đóng ✕</button></div>
+      <div class="dlghead"><b>Lịch sử mua máy</b><span class="muted2">Tiền cọc tính vào tháng mua; tiền góp chia đều, bắt đầu từ tháng nghiệm thu. Sửa ô rồi Enter.</span><button type="button" id="addBuy" class="addbuy">＋ Thêm máy</button><button type="button" class="link" id="closeBuy">Đóng ✕</button></div>
       <div class="dlgbody">
       <div class="chartbox"><div class="ctitle">Tiền góp máy mỗi tháng <span class="muted2" id="chartSum"></span></div><svg id="buyChart" role="img" aria-label="Biểu đồ cột tiền góp máy mỗi tháng"></svg><div id="chartTip" class="ctip" hidden></div></div>
       <table>
-        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l">Loại máy</th><th class="l">Diễn giải</th><th>Số máy</th><th>Giá / máy (VND)</th><th>Tổng tiền</th><th>Trả trước (VND)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th><th></th></tr></thead>
+        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l" title="Tiền góp bắt đầu từ tháng nghiệm thu">Tháng nghiệm thu</th><th class="l">Loại máy</th><th class="l">Diễn giải</th><th>Số máy</th><th>Giá / máy (VND)</th><th>Tổng tiền</th><th>Trả trước (VND)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th><th></th></tr></thead>
         <tbody id="buyRows"></tbody>
       </table>
       </div>
@@ -261,9 +263,11 @@
         p.traTruoc = Math.min(p.tong, Math.max(0, p.traTruoc ?? traTruocMay * p.soMay));
         p.soThang = Math.max(1, Math.round(p.soThang ?? N));
         p.gopThang = (p.tong - p.traTruoc) / p.soThang; p.tu = null; p.den = null;
+        // tiền cọc tính ở tháng mua; tiền góp bắt đầu từ tháng nghiệm thu (mặc định tháng sau tháng mua)
+        p.nghiemThu = p.nghiemThu && p.nghiemThu >= p.thang ? p.nghiemThu : addMonth(p.thang, 1);
         if (rowOf[p.thang]) rowOf[p.thang].gopMay += p.traTruoc;
-        for (let k = 1; k <= p.soThang; k++) {
-          const key = addMonth(p.thang, k);
+        for (let k = 0; k < p.soThang; k++) {
+          const key = addMonth(p.nghiemThu, k);
           p.tu ??= key; p.den = key;
           if (rowOf[key]) rowOf[key].gopMay += p.gopThang;
         }
@@ -282,7 +286,7 @@
       rows.forEach(r => {
         r.conNoMay = purchases.reduce((sum, p) => {
           if (r.thang < p.thang) return sum;                     // chưa mua
-          let paid = 0; while (paid < p.soThang && addMonth(p.thang, paid + 1) <= r.thang) paid++;
+          let paid = 0; while (paid < p.soThang && addMonth(p.nghiemThu, paid) <= r.thang) paid++;
           return sum + Math.max(0, p.tong - p.traTruoc - p.gopThang * paid);
         }, 0);
       });
@@ -329,7 +333,8 @@
       `${p.ten}${p.tuDong ? " (tự động)" : ""} — mua ${mmyy(p.thang)}`,
       p.dienGiai ? `Diễn giải: ${p.dienGiai}` : null,
       `Số máy: ${p.soMay} × ${vnd(p.giaMay)} đ = ${vnd(p.tong)} đ`,
-      `Trả trước: ${vnd(p.traTruoc)} đ`,
+      `Đặt cọc (tháng mua): ${vnd(p.traTruoc)} đ`,
+      `Nghiệm thu: ${mmyy(p.nghiemThu)}`,
       `Trả chậm: ${p.soThang} tháng × ${vnd(p.gopThang)} đ (${mmyy(p.tu)} – ${mmyy(p.den)})`,
     ].filter(Boolean).join("\n");
     // biểu đồ cột: tiền góp máy mỗi tháng (trả trước + trả chậm), từ lần mua đầu đến kỳ góp cuối
@@ -340,7 +345,7 @@
       const coc = {}, gop = {};  // đặt cọc (trả trước) và trả chậm theo tháng
       purchases.forEach(p => {
         coc[p.thang] = (coc[p.thang] || 0) + p.traTruoc;
-        for (let k = 1; k <= p.soThang; k++) { const m = addMonth(p.thang, k); gop[m] = (gop[m] || 0) + p.gopThang; }
+        for (let k = 0; k < p.soThang; k++) { const m = addMonth(p.nghiemThu, k); gop[m] = (gop[m] || 0) + p.gopThang; }
       });
       const keys = [...Object.keys(coc), ...Object.keys(gop)].sort(), months = [];
       for (let m = keys[0]; m <= keys.at(-1); m = addMonth(m, 1)) months.push(m);
@@ -349,7 +354,8 @@
       const tCoc = vc.reduce((a, b) => a + b, 0);
       $("chartSum").innerHTML = `· ${months.length} tháng · tổng ${fmt(total)} · cao nhất ${fmt(max)}
         <span class="lg"><i style="background:#2563eb"></i>Trả chậm ${fmt(total - tCoc)}</span><span class="lg"><i style="background:#f59e0b"></i>Đặt cọc ${fmt(tCoc)}</span>`;
-      const W = 1000, H = 220, L = 52, R = 8, T = 14, B = 26, pw = W - L - R, ph = H - T - B;
+      // kích thước theo điểm ảnh thật → chữ không bị phóng to, cao cố định để chừa chỗ cho danh sách
+      const W = Math.max(600, Math.round(svg.clientWidth || 1000)), H = 150, L = 52, R = 8, T = 16, B = 22, pw = W - L - R, ph = H - T - B;
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       const step = Math.pow(10, Math.floor(Math.log10(max || 1))), top = Math.ceil((max || 1) / step) * step;
       const y = v => T + ph - v / top * ph, slot = pw / months.length, bw = Math.max(2, slot - 2);
@@ -403,10 +409,12 @@
           : `<select class="cfg sel" data-f="thang" data-k="${k}">${months.map(m => `<option value="${m}"${m === p.thang ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
         const loai = p.tuDong ? `${iconOf(p)} ${esc(p.ten)} <span class="muted2">(tự động)</span>`
           : `${iconOf(p)} <select class="cfg sel" data-f="machineId" data-k="${k}">${types.map(m => `<option value="${m.id}"${m.id === p.machineId ? " selected" : ""}>${esc(m.ten)}</option>`).join("")}</select>`;
-        const year = p.thang.slice(0, 4), yearRow = year !== prevYear ? `<tr class="yr"><td colspan="12">Năm ${year}</td></tr>` : "";
+        const year = p.thang.slice(0, 4), yearRow = year !== prevYear ? `<tr class="yr"><td colspan="13">Năm ${year}</td></tr>` : "";
         prevYear = year;
         const truoc = rows[0] && p.thang < rows[0].thang;
-        return `${yearRow}<tr${truoc ? ' class="before" title="Mua trước tháng đầu của bảng"' : ""}><td class="l muted2"><span class="tl"></span>${i + 1}</td><td class="l">${thang}</td><td class="l">${loai}</td>
+        const ntMonths = []; for (let m = p.thang; m <= addMonth(last, 12); m = addMonth(m, 1)) ntMonths.push(m);
+        const nghiemThu = `<select class="cfg sel nt" data-f="nghiemThu" data-k="${k}">${ntMonths.map(m => `<option value="${m}"${m === p.nghiemThu ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
+        return `${yearRow}<tr${truoc ? ' class="before" title="Mua trước tháng đầu của bảng"' : ""}><td class="l muted2"><span class="tl"></span>${i + 1}</td><td class="l">${thang}</td><td class="l">${nghiemThu}</td><td class="l">${loai}</td>
           <td class="l"><input class="cfg note" type="text" data-f="dienGiai" data-k="${k}" value="${esc(p.dienGiai || "")}" placeholder="vd: Heidelberg SM 102"></td>
           <td>${p.tuDong ? `<span title="Tự tính từ số ca in">${p.soMay}</span>` : num("soMay", p.soMay, 1, 1)}</td>
           <td>${money("giaMay", p.giaMay)}</td><td class="b">${fmt(p.tong)}</td>
@@ -414,7 +422,7 @@
           <td>${fmt(p.gopThang)}</td>
           <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}</td>
           <td>${p.tuDong ? "" : `<button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`;
-      }).join("") : `<tr><td class="l muted2" colspan="12">Chưa có lần mua máy nào</td></tr>`;
+      }).join("") : `<tr><td class="l muted2" colspan="13">Chưa có lần mua máy nào</td></tr>`;
     }
 
     function renderFoot() {
@@ -579,7 +587,8 @@
       });
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".buypop")) closeBuy(); });
-    $("openBuy").addEventListener("click", () => { renderPurchases(); $("buyDlg").showModal(); });
+    $("openBuy").addEventListener("click", () => { $("buyDlg").showModal(); renderPurchases(); });
+    addEventListener("resize", () => { if ($("buyDlg").open) renderBuyChart(); });
     $("closeBuy").addEventListener("click", () => $("buyDlg").close());
     $("addBuy").addEventListener("click", () => {
       const t = machineList[0] || { id: "m1", icon: "🖨️", ten: "Máy in", giaMay: 0 };
