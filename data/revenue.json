@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:14:12.496Z",
+  "updatedAt": "2026-11-29T14:14:18.260Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -81,7 +81,8 @@
       "icon": "🧩",
       "ten": "Máy dán 1 mảnh",
       "soMay": 1,
-      "giaMay": 5
+      "giaMay": 5,
+      "dienGiai": "Máy DGM 1200mm"
     }
   ],
   "gopCfg": {},
@@ -1149,6 +1150,7 @@
       "ten": "Máy dán 1 mảnh",
       "soMay": 1,
       "giaMay": 5,
+      "dienGiai": "Máy DGM 1200mm",
       "tuDong": false,
       "tong": 5,
       "traTruoc": 0,
