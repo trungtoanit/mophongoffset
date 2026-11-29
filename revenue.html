@@ -49,6 +49,7 @@
         <label>Từ (tỷ) <input type="number" id="from" min="0" step="1"></label>
         <label>Đến (tỷ) <input type="number" id="to" min="0" step="1"></label>
         <label>Bước nhảy / tháng (tỷ) <input type="number" id="step" min="0.1" step="0.1"></label>
+        <label>DT 1 máy in (tỷ / tháng) <input type="number" id="dtmay" min="0.1" step="0.5"></label>
       </div>
     </fieldset>
     <fieldset>
@@ -62,13 +63,13 @@
         <button type="button" class="link" id="reset" style="margin-bottom:10px">Khôi phục mặc định</button>
       </div>
     </fieldset>
-    <p class="note">Tỷ lệ NVL và tiền mặt bằng đang là số tạm tính — sửa ở ô trên, bảng tự tính lại và lưu trên trình duyệt này.</p>
+    <p class="note">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Tỷ lệ NVL và DT 1 máy đang là số tạm tính — sửa ở ô trên, bảng tự tính lại và lưu trên trình duyệt này.</p>
 
     <div class="panel">
       <table>
         <thead>
           <tr>
-            <th rowspan="2" class="l">STT</th><th rowspan="2" class="l">Tháng</th><th rowspan="2">Doanh thu</th>
+            <th rowspan="2" class="l">STT</th><th rowspan="2" class="l">Tháng</th><th rowspan="2">Doanh thu</th><th rowspan="2">Số máy in</th>
             <th colspan="4" class="grp">NVL</th>
             <th rowspan="2" class="grp">Mặt bằng</th><th rowspan="2" id="hVC">Vận chuyển</th>
             <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th>
@@ -85,8 +86,8 @@
     document.getElementById("user").textContent = currentUser();
     const $ = (id) => document.getElementById(id);
     const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, tem: 5, song: 20, mang: 10, matbang: 0.3, vanchuyen: 3 };
-    const KEYS = Object.keys(DEFAULTS), STORE = "mophong_revenue_settings";
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, tem: 5, song: 20, dtmay: 5, mang: 10, matbang: 0.8, vanchuyen: 3 };
+    const KEYS = Object.keys(DEFAULTS), STORE = "mophong_revenue_settings_v2";
 
     function load() {
       let s = {};
@@ -102,7 +103,7 @@
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
       const p = { tem: num("tem") / 100, song: num("song") / 100, mang: num("mang") / 100, vc: num("vanchuyen") / 100 };
-      const mb = num("matbang");
+      const mb = num("matbang"), dtmay = num("dtmay") || 1;
       $("hVC").textContent = `Vận chuyển ${$("vanchuyen").value || 0}%`;
 
       const sum = { dt: 0, tem: 0, song: 0, mang: 0, nvl: 0, mb: 0, vc: 0, cp: 0, con: 0 };
@@ -111,7 +112,7 @@
       for (let i = 0; i < n; i++) {
         const d = new Date(y, m - 1 + i, 1);
         const dt = from + dir * step * i;
-        const r = { dt, tem: dt * p.tem, song: dt * p.song, mang: dt * p.mang, mb, vc: dt * p.vc };
+        const r = { dt, may: Math.ceil(dt / dtmay - 1e-9), tem: dt * p.tem, song: dt * p.song, mang: dt * p.mang, mb, vc: dt * p.vc };
         r.nvl = r.tem + r.song + r.mang;
         r.cp = r.nvl + r.mb + r.vc;
         r.con = r.dt - r.cp;
@@ -120,11 +121,12 @@
         html += row(`<td class="l muted2">${i + 1}</td><td class="l">${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>`, r, isNow);
       }
       $("rows").innerHTML = html;
+      sum.may = Math.ceil(Math.max(from, to) / dtmay - 1e-9); // cuối kỳ: số máy lớn nhất cần có
       $("foot").innerHTML = row(`<td class="l" colspan="2">Tổng cộng (${n} tháng)</td>`, sum);
     }
 
     function row(head, r, isNow) {
-      return `<tr${isNow ? ' class="now" id="now"' : ""}>${head}<td class="b">${fmt(r.dt)}</td>
+      return `<tr${isNow ? ' class="now" id="now"' : ""}>${head}<td class="b">${fmt(r.dt)}</td><td>${r.may}</td>
         <td class="grp">${fmt(r.tem)}</td><td>${fmt(r.song)}</td><td>${fmt(r.mang)}</td><td class="b">${fmt(r.nvl)}</td>
         <td class="grp">${fmt(r.mb)}</td><td>${fmt(r.vc)}</td>
         <td class="grp b">${fmt(r.cp)}</td><td class="b"${r.con < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.con)}</td></tr>`;
