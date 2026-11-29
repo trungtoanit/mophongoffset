@@ -11,6 +11,7 @@
     "nvl": 65,
     "matbang": 0.8,
     "vanchuyen": 3,
+    "taichinh": 1.2,
     "pIn": 2,
     "lInCa": 70,
     "pCanMang": 0.3,
@@ -41,6 +42,7 @@
       "vanChuyen": 0.3,
       "tongChiPhi": 8.3,
       "conLai": 1.7,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -63,6 +65,7 @@
       "vanChuyen": 0.33,
       "tongChiPhi": 9.1,
       "conLai": 1.9,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -85,6 +88,7 @@
       "vanChuyen": 0.36,
       "tongChiPhi": 9.8,
       "conLai": 2.2,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -107,6 +111,7 @@
       "vanChuyen": 0.39,
       "tongChiPhi": 10.6,
       "conLai": 2.4,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -129,6 +134,7 @@
       "vanChuyen": 0.42,
       "tongChiPhi": 11.4,
       "conLai": 2.6,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -151,6 +157,7 @@
       "vanChuyen": 0.45,
       "tongChiPhi": 12.1,
       "conLai": 2.9,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -173,6 +180,7 @@
       "vanChuyen": 0.48,
       "tongChiPhi": 12.9,
       "conLai": 3.1,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -195,6 +203,7 @@
       "vanChuyen": 0.51,
       "tongChiPhi": 13.6,
       "conLai": 3.4,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -217,6 +226,7 @@
       "vanChuyen": 0.54,
       "tongChiPhi": 14.4,
       "conLai": 3.6,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -239,6 +249,7 @@
       "vanChuyen": 0.57,
       "tongChiPhi": 15.1,
       "conLai": 3.9,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -261,6 +272,7 @@
       "vanChuyen": 0.6,
       "tongChiPhi": 15.9,
       "conLai": 4.1,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -283,6 +295,7 @@
       "vanChuyen": 0.63,
       "tongChiPhi": 16.6,
       "conLai": 4.4,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -305,6 +318,7 @@
       "vanChuyen": 0.66,
       "tongChiPhi": 17.4,
       "conLai": 4.6,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -327,6 +341,7 @@
       "vanChuyen": 0.69,
       "tongChiPhi": 18.1,
       "conLai": 4.9,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -349,6 +364,7 @@
       "vanChuyen": 0.72,
       "tongChiPhi": 18.9,
       "conLai": 5.1,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -371,6 +387,7 @@
       "vanChuyen": 0.75,
       "tongChiPhi": 19.7,
       "conLai": 5.4,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -393,6 +410,7 @@
       "vanChuyen": 0.78,
       "tongChiPhi": 20.4,
       "conLai": 5.6,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -415,6 +433,7 @@
       "vanChuyen": 0.81,
       "tongChiPhi": 21.2,
       "conLai": 5.8,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -437,6 +456,7 @@
       "vanChuyen": 0.84,
       "tongChiPhi": 21.9,
       "conLai": 6.1,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -459,6 +479,7 @@
       "vanChuyen": 0.87,
       "tongChiPhi": 22.7,
       "conLai": 6.3,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -481,6 +502,7 @@
       "vanChuyen": 0.9,
       "tongChiPhi": 23.4,
       "conLai": 6.6,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -503,6 +525,7 @@
       "vanChuyen": 0.93,
       "tongChiPhi": 24.2,
       "conLai": 6.8,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -525,6 +548,7 @@
       "vanChuyen": 0.96,
       "tongChiPhi": 24.9,
       "conLai": 7.1,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -547,6 +571,7 @@
       "vanChuyen": 0.99,
       "tongChiPhi": 25.7,
       "conLai": 7.3,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -569,6 +594,7 @@
       "vanChuyen": 1.0,
       "tongChiPhi": 26.4,
       "conLai": 7.6,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -591,6 +617,7 @@
       "vanChuyen": 1.1,
       "tongChiPhi": 27.2,
       "conLai": 7.8,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -613,6 +640,7 @@
       "vanChuyen": 1.1,
       "tongChiPhi": 27.9,
       "conLai": 8.1,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -635,6 +663,7 @@
       "vanChuyen": 1.1,
       "tongChiPhi": 28.7,
       "conLai": 8.3,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -657,6 +686,7 @@
       "vanChuyen": 1.1,
       "tongChiPhi": 29.5,
       "conLai": 8.5,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -679,6 +709,7 @@
       "vanChuyen": 1.2,
       "tongChiPhi": 30.2,
       "conLai": 8.8,
+      "taiChinh": 1.2,
       "caDaSua": false
     },
     {
@@ -701,6 +732,7 @@
       "vanChuyen": 1.2,
       "tongChiPhi": 31.0,
       "conLai": 9.0,
+      "taiChinh": 1.2,
       "caDaSua": false
     }
   ]
