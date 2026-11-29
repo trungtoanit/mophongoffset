@@ -38,7 +38,7 @@
     .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
     .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    th, td { padding: 7px 6px; border-bottom: 1px solid #eef0f3; text-align: right; }
+    th, td { padding: 7px 4px; border-bottom: 1px solid #eef0f3; text-align: right; }
     th.l, td.l { text-align: left; }
     td.muted2 { color: #6b7280; }
     thead th { color: #6b7280; font-weight: 600; font-size: 12px; white-space: normal; background: #f9fafb; position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 #e5e7eb; }
@@ -108,6 +108,7 @@
             <label>Bước/tháng<input type="number" id="step" min="0.1" step="0.1"></label>
             <label>DT/ca (tỷ)<input type="number" id="dtca" min="0.1" step="0.5"></label>
             <label>DT Flexo (tỷ)<input type="number" id="dtflexo" min="0" step="0.5"></label>
+            <label>CL Flexo %<input type="number" id="pclF" min="0" step="1"></label>
             <label>NVL %<input type="number" id="nvl" min="0" step="0.5"></label>
             <label>MB (tỷ)<input type="number" id="matbang" min="0" step="0.05"></label>
             <label>VC %<input type="number" id="vanchuyen" min="0" step="0.5"></label>
@@ -146,7 +147,7 @@
         <thead>
           <tr class="g">
             <th rowspan="2" class="l">STT</th><th rowspan="2" class="l">Tháng</th><th rowspan="2" title="Doanh thu Offset">Doanh thu</th><th rowspan="2" title="Doanh thu Flexo">Doanh thu F</th><th rowspan="2">Tổng doanh thu</th><th rowspan="2">Số máy in</th><th rowspan="2">Số ca in</th>
-            <th rowspan="2" class="grp" id="hNVL">NVL</th><th rowspan="2" title="Doanh thu − NVL">Chênh lệch</th>
+            <th rowspan="2" class="grp" id="hNVL">NVL</th><th rowspan="2" title="Chênh lệch Offset = Doanh thu − NVL">Chênh lệch O</th><th rowspan="2" id="hClF" title="Chênh lệch Flexo = % Doanh thu F">Chênh lệch F</th>
             <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="7" class="grp">Lương công nhân</th>
             <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hQL" title="Chi phí quản lý">CPQL</th>
@@ -179,7 +180,7 @@
       if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
       return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
     };
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtca: 3, dtflexo: 10, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, tratruoc: 0, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtca: 3, dtflexo: 10, pclF: 20, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, tratruoc: 0, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
     const LUONG = [["pIn", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
@@ -210,7 +211,7 @@
       const from = +$("from").value, to = +$("to").value, step = Math.abs(+$("step").value) || 1;
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
-      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), tc = num("taichinh"), ql = num("quanly") / 100, dtca = num("dtca") || 1, dtF = num("dtflexo");
+      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), tc = num("taichinh"), ql = num("quanly") / 100, dtca = num("dtca") || 1, dtF = num("dtflexo"), pclF = num("pclF") / 100;
       const pIn = num("pIn") / 100;
       const tyLe = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id) / 100]));  // % doanh thu
       const inMoiCa = num("lInCa") / 1000;                                                   // triệu → tỷ
@@ -225,6 +226,7 @@
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
         const r = { thang: key, doanhThu: dt, doanhThuF: dtF, tongDoanhThu: dt + dtF, soMayIn: may, mayChay: Math.ceil(ca / 2), caTrong: Math.ceil(ca / 2) * 2 - ca, mayDuPhong: ca > 0 ? 1 : 0, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
         r.chenhLech = r.doanhThu - r.nvl;
+        r.chenhLechF = r.doanhThuF * pclF;
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen + r.quanLy;
         r.conLai = r.doanhThu - r.tongChiPhi;
         r.taiChinh = tc;
@@ -265,6 +267,7 @@
       [["hIn", "In", "pIn"], ["hCanMang", "CM", "pCanMang"], ["hPhu", "Phủ bóng", "pPhu"], ["hBoi", "Bồi", "pBoi"], ["hBe", "Bế", "pBe"], ["hThanhPham", "Thành phẩm", "pThanhPham"]]
         .forEach(([h, name, id]) => $(h).textContent = `${name} ${$(id).value || 0}%`);
       $("nInCa").textContent = $("lInCa").value || 0;
+      $("hClF").textContent = `Chênh lệch F ${$("pclF").value || 0}%`;
       $("hVC").textContent = `VC(${$("vanchuyen").value || 0}%)`;
       $("hQL").textContent = `CPQL ${$("quanly").value || 0}%`;
       const today = new Date(), nowKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
@@ -274,7 +277,7 @@
           <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
           <td class="b">${fmt(r.doanhThu)}</td><td>${fmt(r.doanhThuF)}</td><td class="b tdt">${fmt(r.tongDoanhThu)}</td><td title="${r.mayChay} máy chạy + ${r.mayDuPhong} dự phòng">${r.soMayIn} <span class="muted2" style="font-size:11px">(${r.mayChay}+${r.mayDuPhong})</span></td>
           <td class="cacell"><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng">${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">trống ${r.caTrong}</span>` : ""}</td>
-          <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
+          <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="b">${fmt(r.chenhLechF)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
           <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${muaThem.some(m => m.thang === r.thang) ? '<span class="mark" title="Có máy mua thêm tháng này">●</span>' : ""}${fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td></tr>`;
       }).join("");
@@ -309,11 +312,11 @@
     }
 
     function renderFoot() {
-      const s = { dt: 0, dtf: 0, tdt: 0, ca: 0, nvl: 0, cl: 0, mb: 0, vc: 0, cp: 0, con: 0, tl: 0, tc: 0, ql: 0, gm: 0 }, sl = Object.fromEntries(LUONG.map(([, k]) => [k, 0]));
-      rows.forEach(r => { s.dtf += r.doanhThuF; s.tdt += r.tongDoanhThu; LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.tc += r.taiChinh; s.ql += r.quanLy; s.gm += r.gopMay; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
+      const s = { dt: 0, clf: 0, dtf: 0, tdt: 0, ca: 0, nvl: 0, cl: 0, mb: 0, vc: 0, cp: 0, con: 0, tl: 0, tc: 0, ql: 0, gm: 0 }, sl = Object.fromEntries(LUONG.map(([, k]) => [k, 0]));
+      rows.forEach(r => { s.clf += r.chenhLechF; s.dtf += r.doanhThuF; s.tdt += r.tongDoanhThu; LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.tc += r.taiChinh; s.ql += r.quanLy; s.gm += r.gopMay; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td><td>${fmt(s.dtf)}</td><td>${fmt(s.tdt)}</td>
-        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.vc)}</td><td>${fmt(s.ql)}</td>
+        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td>${fmt(s.clf)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.vc)}</td><td>${fmt(s.ql)}</td>
         <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td></tr>`;
       renderPurchases();
       const bad = rows.filter(r => !caValid(r.soCaIn));
@@ -345,7 +348,7 @@
     const headers = () => ({ Accept: "application/vnd.github+json", ...(token() ? { Authorization: `Bearer ${token()}` } : {}) });
 
     function buildJson() {
-      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), doanhThuF: r1(r.doanhThuF), tongDoanhThu: r1(r.tongDoanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
+      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), doanhThuF: r1(r.doanhThuF), tongDoanhThu: r1(r.tongDoanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), chenhLechF: r1(r.chenhLechF), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
       return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, muaThem, gopCfg, rows: rows.map(round), muaMay: purchases.map(p => ({ ...p, idx: undefined, giaMay: r1(p.giaMay), tong: r1(p.tong), gopThang: r1(p.gopThang) })) }, null, 2) + "\n";
     }
 
