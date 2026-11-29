@@ -80,9 +80,10 @@
     .dlg { border: 0; border-radius: 12px; padding: 0; box-shadow: 0 20px 60px rgba(0,0,0,.25); max-width: min(1100px, 95vw); width: 100%; }
     .dlg::backdrop { background: rgba(15,23,42,.35); }
     .dlghead { display: flex; gap: 12px; align-items: baseline; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-size: 12px; }
-    .dlghead b { font-size: 15px; } .dlghead .link { margin-left: auto; }
+    .dlghead b { font-size: 15px; } .dlghead .addbuy { margin: 0 0 0 auto; padding: 5px 12px; font-size: 12px; white-space: nowrap; }
     .dlgbody { max-height: 70vh; overflow: auto; }
     .dlg table thead th { position: sticky; top: 0; }
+    .cfg.sel { width: auto; text-align: left; }
     .cfg { width: 72px; padding: 3px 6px; font-size: 12px; text-align: right; border-radius: 5px; }
     td.tdt { color: #1e40af; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
@@ -159,7 +160,7 @@
     </div>
 
     <dialog id="buyDlg" class="dlg">
-      <div class="dlghead"><b>Lịch sử mua máy</b><span class="muted2">Trả trước tính vào tháng mua, phần còn lại trả chậm đều trong các tháng kế tiếp. Sửa ô rồi Enter.</span><button type="button" class="link" id="closeBuy">Đóng ✕</button></div>
+      <div class="dlghead"><b>Lịch sử mua máy</b><span class="muted2">Trả trước tính vào tháng mua, phần còn lại trả chậm đều trong các tháng kế tiếp. Sửa ô rồi Enter.</span><button type="button" id="addBuy" class="addbuy">＋ Thêm máy</button><button type="button" class="link" id="closeBuy">Đóng ✕</button></div>
       <div class="dlgbody">
       <table>
         <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l">Loại máy</th><th>Số máy</th><th>Giá / máy</th><th>Tổng tiền</th><th>Trả trước (tỷ)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th></tr></thead>
@@ -289,13 +290,22 @@
     }
     function renderPurchases() {
       const last = rows.at(-1)?.thang;
-      $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => `<tr><td class="l muted2">${i + 1}</td><td class="l">${mmyy(p.thang)}</td><td class="l">${iconOf(p)} ${esc(p.ten || "")}${p.tuDong ? ' <span class="muted2">(tự động)</span>' : ""}</td><td>${p.soMay}</td>
-        <td>${fmt(p.giaMay)}</td><td class="b">${fmt(p.tong)}</td>
-        <td><input class="cfg" type="number" min="0" step="0.1" data-f="traTruoc" data-k="${p.tuDong ? "auto:" + p.thang : "m:" + p.idx}" value="${+p.traTruoc.toFixed(3)}"></td>
-        <td><input class="cfg" type="number" min="1" step="1" data-f="soThang" data-k="${p.tuDong ? "auto:" + p.thang : "m:" + p.idx}" value="${p.soThang}"></td>
-        <td>${fmt(p.gopThang)}</td>
-        <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}${p.tuDong ? "" : ` <button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`).join("")
-        : `<tr><td class="l muted2" colspan="10">Chưa có lần mua máy nào</td></tr>`;
+      const months = rows.map(r => r.thang);
+      const types = machineList.length ? machineList : [{ id: "m1", icon: "🖨️", ten: "Máy in" }];
+      $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => {
+        const k = p.tuDong ? "auto:" + p.thang : "m:" + p.idx;
+        const num = (f, v, step = 0.1, min = 0) => `<input class="cfg" type="number" min="${min}" step="${step}" data-f="${f}" data-k="${k}" value="${v}">`;
+        const thang = p.tuDong ? mmyy(p.thang)
+          : `<select class="cfg sel" data-f="thang" data-k="${k}">${months.map(m => `<option value="${m}"${m === p.thang ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
+        const loai = p.tuDong ? `${iconOf(p)} ${esc(p.ten)} <span class="muted2">(tự động)</span>`
+          : `${iconOf(p)} <select class="cfg sel" data-f="machineId" data-k="${k}">${types.map(m => `<option value="${m.id}"${m.id === p.machineId ? " selected" : ""}>${esc(m.ten)}</option>`).join("")}</select>`;
+        return `<tr><td class="l muted2">${i + 1}</td><td class="l">${thang}</td><td class="l">${loai}</td>
+          <td>${p.tuDong ? `<span title="Tự tính từ số ca in">${p.soMay}</span>` : num("soMay", p.soMay, 1, 1)}</td>
+          <td>${num("giaMay", +p.giaMay.toFixed(3))}</td><td class="b">${fmt(p.tong)}</td>
+          <td>${num("traTruoc", +p.traTruoc.toFixed(3))}</td><td>${num("soThang", p.soThang, 1, 1)}</td>
+          <td>${fmt(p.gopThang)}</td>
+          <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}${p.tuDong ? "" : ` <button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`;
+      }).join("") : `<tr><td class="l muted2" colspan="10">Chưa có lần mua máy nào</td></tr>`;
     }
 
     function renderFoot() {
@@ -371,7 +381,7 @@
     function scheduleSave() {
       if (!token()) {
         setStatus("Chưa kết nối GitHub — thay đổi CHƯA được lưu vào file JSON. Dán token vào menu ⚙ để lưu.", "err");
-        if ($("settings").hidden) { $("settings").hidden = false; $("gear").setAttribute("aria-expanded", "true"); }
+        if ($("settings").hidden && !$("buyDlg").open) { $("settings").hidden = false; $("gear").setAttribute("aria-expanded", "true"); }
         $("token").classList.add("need");
         return;
       }
@@ -462,13 +472,27 @@
     document.addEventListener("click", (e) => { if (!e.target.closest(".buypop")) closeBuy(); });
     $("openBuy").addEventListener("click", () => { renderPurchases(); $("buyDlg").showModal(); });
     $("closeBuy").addEventListener("click", () => $("buyDlg").close());
+    $("addBuy").addEventListener("click", () => {
+      const t = machineList[0] || { id: "m1", icon: "🖨️", ten: "Máy in", giaMay: 0 };
+      const now = new Date(), nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const thang = rows.some(r => r.thang === nowKey) ? nowKey : rows[0].thang;
+      muaThem.push({ thang, machineId: t.id, icon: t.icon, ten: t.ten, soMay: 1, giaMay: +t.giaMay || num("giamay") });
+      render(); scheduleSave();
+      $("buyDlg").querySelector(".dlgbody").scrollTop = 1e6;
+    });
     $("buyDlg").addEventListener("click", (e) => { if (e.target === $("buyDlg")) $("buyDlg").close(); });
     $("buyRows").addEventListener("change", (e) => {
       const el = e.target; if (!el.classList.contains("cfg")) return;
       const [kind, id] = el.dataset.k.split(/:(.+)/), f = el.dataset.f;
-      const v = f === "soThang" ? Math.max(1, Math.round(+el.value || 1)) : Math.max(0, +el.value || 0);
+      let v = el.value;
+      if (f === "soThang" || f === "soMay") v = Math.max(1, Math.round(+v || 1));
+      else if (f === "giaMay" || f === "traTruoc") v = Math.max(0, +v || 0);
       if (kind === "auto") gopCfg[id] = { ...(gopCfg[id] || {}), [f]: v };
-      else if (muaThem[+id]) muaThem[+id][f] = v;
+      else if (muaThem[+id]) {
+        const m = muaThem[+id];
+        m[f] = v;
+        if (f === "machineId") { const t = machineList.find(x => x.id === v); if (t) { m.icon = t.icon; m.ten = t.ten; if (+t.giaMay) m.giaMay = +t.giaMay; } }
+      }
       render(); scheduleSave();
     });
     $("buyRows").addEventListener("click", (e) => {
