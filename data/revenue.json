@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:54:18.644Z",
+  "updatedAt": "2026-11-29T14:54:21.122Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -64,7 +64,8 @@
   },
   "thucTraLuong": {
     "2027-01": 1.5,
-    "2026-12": 1.5
+    "2026-12": 1.5,
+    "2026-11": 1.5
   },
   "muaThem": [
     {
@@ -166,17 +167,17 @@
       "mbSua": false,
       "vanChuyen": 0.54,
       "quanLy": 0.54,
-      "thucTra": 0,
+      "thucTra": 1.5,
       "chenhLech": 2.8,
       "chenhLechF": 2,
       "tongChenhLech": 4.8,
-      "luongTinh": 0.592,
-      "tongChiPhi": 7.7,
-      "conLai": 0.328,
+      "luongTinh": 1.5,
+      "tongChiPhi": 8.6,
+      "conLai": -0.58,
       "taiChinh": 1.2,
       "gopMay": 0.812,
       "conNoMay": 11.1,
-      "dongTien": -1.7,
+      "dongTien": -2.6,
       "luongCongNhan": {
         "in": 0.16,
         "canMang": 0.024,
