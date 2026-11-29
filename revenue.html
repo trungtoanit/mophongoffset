@@ -109,7 +109,7 @@
     .cfg { width: 72px; padding: 3px 6px; font-size: 12px; text-align: right; border-radius: 5px; }
     td.tdt { color: #1e40af; }
     .gopamt { font: inherit; font-weight: 600; color: #1d4ed8; text-decoration: underline dotted; cursor: pointer; }
-    .gopdetail { width: 400px; }
+    .gopdetail { width: 540px; max-height: 85vh; overflow: auto; }
     .gopdetail table { width: 100%; font-size: 12px; }
     .gopdetail th, .gopdetail td { position: static; padding: 5px 4px; box-shadow: none; }
     .gopdetail tfoot td { background: #f9fafb; font-weight: 700; }
@@ -117,6 +117,8 @@
     .gopdetail .tag { display: inline-block; padding: 1px 6px; border-radius: 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .gopdetail .tag.coc { background: #fef3c7; color: #b45309; }
     .gopdetail .tag.gop { background: #dbeafe; color: #1d4ed8; }
+    .gopdetail .ky { display: inline-block; min-width: 44px; padding: 2px 6px; border-radius: 9px; font-size: 11px; font-weight: 800; text-align: center; color: #fff; white-space: nowrap; }
+    .gopdetail .ky.ok { background: #16a34a; } .gopdetail .ky.mid { background: #2563eb; } .gopdetail .ky.hi { background: #dc2626; }
     td.dongtien { color: #047857; }
     td.dongtien.am { color: #dc2626; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
@@ -634,14 +636,15 @@
       const r = rows.find(x => x.thang === btn.dataset.k); if (!r) return;
       const pop = document.createElement("div"); pop.className = "buypop gopdetail";
       pop.innerHTML = `<div class="t">Góp máy tháng ${mmyyyy(r.thang)} · ${fmt(r.gopMay)}</div>
-        <table><thead><tr><th class="l">Máy</th><th class="l">Khoản</th><th>Số tiền</th></tr></thead><tbody>
+        <table><thead><tr><th class="l">Máy</th><th class="l">Khoản</th><th title="Số kỳ góp còn lại sau tháng này">Còn</th><th>Số tiền</th></tr></thead><tbody>
         ${r.gopItems.map(it => `<tr class="pick" data-pk="${pkey(it.p)}" title="Bấm để sửa máy này"><td class="l">${iconOf(it.p)} ${esc(it.p.ten)}${it.p.dienGiai ? `<div class="muted2">${esc(it.p.dienGiai)}</div>` : ""}<div class="muted2">Mua ${mmyyyy(it.p.thang)} · Nghiệm thu ${mmyyyy(it.p.nghiemThu)}</div></td>
           <td class="l">${it.loai === "coc" ? '<span class="tag coc">Đặt cọc</span>' : `<span class="tag gop">Góp kỳ ${it.ky}/${it.p.soThang}</span><div class="muted2">${mmyyyy(it.p.tu)} – ${mmyyyy(it.p.den)}</div>`}</td>
+          <td>${(() => { const con = it.loai === "coc" ? it.p.soThang : it.p.soThang - it.ky; const cls = con < 3 ? "ok" : con > 7 ? "hi" : "mid"; return `<span class="ky ${cls}">${con ? con + " kỳ" : "Xong"}</span>`; })()}</td>
           <td class="b">${fmt(it.tien)}</td></tr>`).join("")}
-        </tbody><tfoot><tr><td class="l" colspan="2">Tổng</td><td class="b">${fmt(r.gopMay)}</td></tr></tfoot></table>`;
+        </tbody><tfoot><tr><td class="l" colspan="3">Tổng</td><td class="b">${fmt(r.gopMay)}</td></tr></tfoot></table>`;
       document.body.appendChild(pop);
       const b = btn.getBoundingClientRect();
-      pop.style.left = Math.max(8, Math.min(innerWidth - 410, b.right - 400)) + "px";
+      pop.style.left = Math.max(8, Math.min(innerWidth - 550, b.right - 540)) + "px";
       pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
       pop.addEventListener("click", (ev) => { ev.stopPropagation(); const tr = ev.target.closest(".pick"); if (tr) editPurchase(tr.dataset.pk); });
     });
