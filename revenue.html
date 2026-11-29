@@ -101,6 +101,8 @@
     .dlgbody { max-height: calc(100vh - 32px - 52px); overflow: auto; }
     .dlg table thead th { position: sticky; top: 0; }
     .cfg.sel { width: auto; text-align: left; }
+    .cfg.ncc { min-width: 110px; } .cfg.ncc.set { background: #f0fdf4; border-color: #86efac; font-weight: 700; }
+    .nccb { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 9px; background: #f0fdf4; color: #15803d; font-size: 11px; font-weight: 700; }
     .cfg.nt { border-color: #a7f3d0; background: #ecfdf5; }
     .cfg.vnd { width: 120px; }
     .chartbox { position: relative; padding: 10px 16px 4px; border-bottom: 1px solid #e5e7eb; }
@@ -246,7 +248,7 @@
       <div class="dlgbody">
       <div class="chartbox"><div class="ctitle">Tiền góp máy mỗi tháng <span class="muted2" id="chartSum"></span></div><svg id="buyChart" role="img" aria-label="Biểu đồ cột tiền góp máy mỗi tháng"></svg><div id="chartTip" class="ctip" hidden></div></div>
       <table>
-        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l" title="Tiền góp bắt đầu từ tháng nghiệm thu">Tháng nghiệm thu</th><th class="l">Loại máy</th><th class="l">Diễn giải</th><th>Số máy</th><th>Giá / máy (VND)</th><th>Tổng tiền</th><th>Trả trước (VND)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th><th></th></tr></thead>
+        <thead><tr><th class="l">Lần</th><th class="l">Tháng mua</th><th class="l" title="Tiền góp bắt đầu từ tháng nghiệm thu">Tháng nghiệm thu</th><th class="l">Loại máy</th><th class="l">Nhà cung cấp</th><th class="l">Diễn giải</th><th>Số máy</th><th>Giá / máy (VND)</th><th>Tổng tiền</th><th>Trả trước (VND)</th><th>Trả chậm (tháng)</th><th>Góp / tháng</th><th class="l">Góp từ – đến</th><th></th></tr></thead>
         <tbody id="buyRows"></tbody>
       </table>
       </div>
@@ -272,6 +274,7 @@
     let rows = [];
     let purchases = []; // các lần mua máy (tự động + mua thêm)
     const NGAN_HANG = ["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi"];
+    const NCC = ["A Đại Cát", "Mạnh Thành"];  // nhà cung cấp máy
     let taiChinhList = null;  // [{ id, nganHang, dienGiai, traThang (tỷ), tu, den }]; null = chưa có → tạo mặc định
     let thucTra = {};   // lương thực trả theo tháng (tỷ); 0/không có → dùng cộng lương
     let mbIn = {};      // mặt bằng nhập tay theo tháng (tỷ): { "2027-06": 1.0 }
@@ -420,6 +423,7 @@
     }
     const buyTip = (p) => [
       `${p.ten}${p.tuDong ? " (tự động)" : ""} — mua ${mmyy(p.thang)}`,
+      p.ncc ? `Nhà cung cấp: ${p.ncc}` : null,
       p.dienGiai ? `Diễn giải: ${p.dienGiai}` : null,
       `Số máy: ${p.soMay} × ${vnd(p.giaMay)} đ = ${vnd(p.tong)} đ`,
       `Đặt cọc (tháng mua): ${vnd(p.traTruoc)} đ`,
@@ -498,12 +502,13 @@
           : `<select class="cfg sel" data-f="thang" data-k="${k}">${months.map(m => `<option value="${m}"${m === p.thang ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
         const loai = p.tuDong ? `${iconOf(p)} ${esc(p.ten)} <span class="muted2">(tự động)</span>`
           : `${iconOf(p)} <select class="cfg sel" data-f="machineId" data-k="${k}">${types.map(m => `<option value="${m.id}"${m.id === p.machineId ? " selected" : ""}>${esc(m.ten)}</option>`).join("")}</select>`;
-        const year = p.thang.slice(0, 4), yearRow = year !== prevYear ? `<tr class="yr"><td colspan="13">Năm ${year}</td></tr>` : "";
+        const year = p.thang.slice(0, 4), yearRow = year !== prevYear ? `<tr class="yr"><td colspan="14">Năm ${year}</td></tr>` : "";
         prevYear = year;
         const truoc = rows[0] && p.thang < rows[0].thang;
         const ntMonths = []; for (let m = p.thang; m <= addMonth(last, 12); m = addMonth(m, 1)) ntMonths.push(m);
         const nghiemThu = `<select class="cfg sel nt" data-f="nghiemThu" data-k="${k}">${ntMonths.map(m => `<option value="${m}"${m === p.nghiemThu ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
         return `${yearRow}<tr${truoc ? ' class="before" title="Mua trước tháng đầu của bảng"' : ""}><td class="l muted2"><span class="tl"></span>${i + 1}</td><td class="l">${thang}</td><td class="l">${nghiemThu}</td><td class="l">${loai}</td>
+          <td class="l"><select class="cfg sel ncc${p.ncc ? " set" : ""}" data-f="ncc" data-k="${k}"><option value="">— chọn —</option>${NCC.map(n => `<option${n === p.ncc ? " selected" : ""}>${n}</option>`).join("")}</select></td>
           <td class="l"><input class="cfg note" type="text" data-f="dienGiai" data-k="${k}" value="${esc(p.dienGiai || "")}" placeholder="vd: Heidelberg SM 102"></td>
           <td>${p.tuDong ? `<span title="Tự tính từ số ca in">${p.soMay}</span>` : num("soMay", p.soMay, 1, 1)}</td>
           <td>${money("giaMay", p.giaMay)}</td><td class="b">${fmt(p.tong)}</td>
@@ -511,7 +516,7 @@
           <td>${fmt(p.gopThang)}</td>
           <td class="l">${mmyy(p.tu)} – ${mmyy(p.den)}${last && p.den > last ? ' <span class="muted2">(vượt quá bảng)</span>' : ""}</td>
           <td>${p.tuDong ? "" : `<button type="button" class="link xbuy" data-idx="${p.idx}" title="Xoá lần mua này">Xoá</button>`}</td></tr>`;
-      }).join("") : `<tr><td class="l muted2" colspan="13">Chưa có lần mua máy nào</td></tr>`;
+      }).join("") : `<tr><td class="l muted2" colspan="14">Chưa có lần mua máy nào</td></tr>`;
     }
 
     // dòng tổng: bỏ chữ "tỷ" cho gọn (đơn vị ghi ở nhãn), dưới 1 tỷ vẫn ghi "tr"
@@ -666,6 +671,7 @@
           <label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
           <label>Giá/máy (VND)<input type="text" inputmode="numeric" class="money" id="bGia" value="${+chon.giaMay ? vnd(chon.giaMay) : ""}" placeholder="Nhập giá"></label>
           <label>Tiền đặt cọc (VND)<input type="text" inputmode="numeric" class="money" id="bCoc" placeholder="0"></label>
+          <label>Nhà cung cấp<select id="bNcc"><option value="">— chọn —</option>${NCC.map(n => `<option>${n}</option>`).join("")}</select></label>
           <label>Tháng nghiệm thu<select id="bNt">${(() => { const o = []; for (let m = thang; m <= addMonth(thang, 24); m = addMonth(m, 1)) o.push(`<option value="${m}"${m === addMonth(thang, 1) ? " selected" : ""}>${mmyy(m)}</option>`); return o.join(""); })()}</select></label>
           <label>Trả chậm (tháng)<input type="number" id="bTc" min="1" step="1" value="${Math.max(1, Math.round(num("thanggop")) || 12)}"></label>
           <button type="button" class="ok" id="bOk">Thêm</button>
@@ -683,7 +689,7 @@
           const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = pop.querySelector("#bGia").value.trim() ? parseVnd(pop.querySelector("#bGia").value) : null;
           const cocTxt = pop.querySelector("#bCoc").value.trim();
           muaThem.push({ thang, machineId: chon.id, icon: chon.icon, ten: chon.ten, soMay: so, giaMay: giaM,
-            ...(cocTxt ? { traTruoc: parseVnd(cocTxt) } : {}), nghiemThu: pop.querySelector("#bNt").value,
+            ...(cocTxt ? { traTruoc: parseVnd(cocTxt) } : {}), nghiemThu: pop.querySelector("#bNt").value, ncc: pop.querySelector("#bNcc").value,
             soThang: Math.max(1, Math.round(+pop.querySelector("#bTc").value || 1)) });
           closeBuy(); render(); scheduleSave();
         }
@@ -793,7 +799,7 @@
       const pop = document.createElement("div"); pop.className = "buypop gopdetail";
       pop.innerHTML = `<div class="t">Góp máy tháng ${mmyyyy(r.thang)} · ${fmt(r.gopMay)}</div>
         <table><thead><tr><th class="l">Máy</th><th class="l">Khoản</th><th title="Số kỳ góp còn lại sau tháng này">Còn</th><th>Số tiền</th></tr></thead><tbody>
-        ${r.gopItems.map(it => `<tr class="pick" data-pk="${pkey(it.p)}" title="Bấm để sửa máy này"><td class="l">${iconOf(it.p)} ${esc(it.p.ten)}${it.p.dienGiai ? `<div class="muted2">${esc(it.p.dienGiai)}</div>` : ""}<div class="muted2">Mua ${mmyyyy(it.p.thang)} · Nghiệm thu ${mmyyyy(it.p.nghiemThu)}</div></td>
+        ${r.gopItems.map(it => `<tr class="pick" data-pk="${pkey(it.p)}" title="Bấm để sửa máy này"><td class="l">${iconOf(it.p)} ${esc(it.p.ten)}${it.p.ncc ? ` <span class="nccb">${esc(it.p.ncc)}</span>` : ""}${it.p.dienGiai ? `<div class="muted2">${esc(it.p.dienGiai)}</div>` : ""}<div class="muted2">Mua ${mmyyyy(it.p.thang)} · Nghiệm thu ${mmyyyy(it.p.nghiemThu)}</div></td>
           <td class="l">${it.loai === "coc" ? '<span class="tag coc">Đặt cọc</span>' : `<span class="tag gop">Góp kỳ ${it.ky}/${it.p.soThang}</span><div class="muted2">${mmyyyy(it.p.tu)} – ${mmyyyy(it.p.den)}</div>`}</td>
           <td>${(() => { const con = it.loai === "coc" ? it.p.soThang : it.p.soThang - it.ky; const cls = con < 3 ? "ok" : con > 7 ? "hi" : "mid"; return `<span class="ky ${cls}">${con ? con + " kỳ" : "Xong"}</span>`; })()}</td>
           <td class="b">${fmt(it.tien)}</td></tr>`).join("")}
