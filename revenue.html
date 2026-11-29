@@ -25,6 +25,10 @@
     .pop .gh a { color: #2563eb; }
     .pop .link { font-size: 11px; }
     .pop [hidden] { display: none; }
+    .pop .grid.g6 { grid-template-columns: repeat(6, auto); }
+    .pop .g6 input { width: 54px; }
+    .pop .sub { font-size: 11px; font-weight: 700; color: #374151; margin: 8px 0 4px; padding-top: 6px; border-top: 1px solid #f0f1f3; }
+    thead tr.g th[colspan] { text-align: center; border-bottom: 1px solid #e5e7eb; }
     .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
     .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -70,6 +74,15 @@
             <label>MB (tỷ)<input type="number" id="matbang" min="0" step="0.05"></label>
             <label>VC %<input type="number" id="vanchuyen" min="0" step="0.5"></label>
           </div>
+          <div class="sub">Lương công nhân (tỷ / tháng)</div>
+          <div class="grid g6">
+            <label>In<input type="number" id="lIn" min="0" step="0.1"></label>
+            <label>Cán màng<input type="number" id="lCanMang" min="0" step="0.1"></label>
+            <label>Phủ<input type="number" id="lPhu" min="0" step="0.1"></label>
+            <label>Bồi<input type="number" id="lBoi" min="0" step="0.1"></label>
+            <label>Bế<input type="number" id="lBe" min="0" step="0.1"></label>
+            <label>Thành phẩm<input type="number" id="lThanhPham" min="0" step="0.1"></label>
+          </div>
           <div class="gh" id="connectBox" hidden>
             <input type="password" id="token" placeholder="GitHub token" autocomplete="off">
             <button type="button" id="connect">Kết nối</button>
@@ -87,12 +100,14 @@
     <div class="panel">
       <table>
         <thead>
-          <tr>
-            <th class="l">STT</th><th class="l">Tháng</th><th>Doanh thu</th><th>Số máy in</th><th>Số ca in</th>
-            <th class="grp" id="hNVL">NVL</th>
-            <th class="grp">Mặt bằng</th><th id="hVC" title="Vận chuyển">VC</th>
-            <th class="grp">Tổng chi phí</th><th>Còn lại</th>
+          <tr class="g">
+            <th rowspan="2" class="l">STT</th><th rowspan="2" class="l">Tháng</th><th rowspan="2">Doanh thu</th><th rowspan="2">Số máy in</th><th rowspan="2">Số ca in</th>
+            <th rowspan="2" class="grp" id="hNVL">NVL</th><th rowspan="2" title="Doanh thu − NVL">Chênh lệch</th>
+            <th colspan="7" class="grp">Lương công nhân</th>
+            <th rowspan="2" class="grp">Mặt bằng</th><th rowspan="2" id="hVC" title="Vận chuyển">VC</th>
+            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th>
           </tr>
+          <tr><th class="grp">In</th><th>Cán màng</th><th>Phủ</th><th>Bồi</th><th>Bế</th><th>Thành phẩm</th><th>Cộng lương</th></tr>
         </thead>
         <tbody id="rows"></tbody>
         <tfoot id="foot"></tfoot>
@@ -105,7 +120,8 @@
     const $ = (id) => document.getElementById(id);
     const r1 = (n) => Math.round(n * 10) / 10;
     const fmt = (n) => n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3 };
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, lIn: 0, lCanMang: 0, lPhu: 0, lBoi: 0, lBe: 0, lThanhPham: 0 };
+    const LUONG = [["lIn", "in"], ["lCanMang", "canMang"], ["lPhu", "phu"], ["lBoi", "boi"], ["lBe", "be"], ["lThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
     const API = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
@@ -130,12 +146,15 @@
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
       const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), dtmay = num("dtmay") || 1;
+      const luong = Object.fromEntries(LUONG.map(([id, k]) => [k, num(id)]));
+      const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
       rows = Array.from({ length: n }, (_, i) => {
         const d = new Date(y, m - 1 + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
         const dt = from + dir * step * i, may = Math.ceil(dt / dtmay - 1e-9);
-        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: caIn[key] ?? may, nvl: dt * nvl, matBang: mb, vanChuyen: dt * vc };
-        r.tongChiPhi = r.nvl + r.matBang + r.vanChuyen;
+        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: caIn[key] ?? may, nvl: dt * nvl, luong: { ...luong }, tongLuong, matBang: mb, vanChuyen: dt * vc };
+        r.chenhLech = r.doanhThu - r.nvl;
+        r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen;
         r.conLai = r.doanhThu - r.tongChiPhi;
         return r;
       });
@@ -153,18 +172,19 @@
           <td class="l">${mm}/${yy}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
           <td class="b">${fmt(r.doanhThu)}</td><td>${r.soMayIn}</td>
           <td><input class="ca${bad ? " bad" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
-          <td class="grp">${fmt(r.nvl)}</td><td class="grp">${fmt(r.matBang)}</td><td>${fmt(r.vanChuyen)}</td>
+          <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
+          <td class="grp">${fmt(r.matBang)}</td><td>${fmt(r.vanChuyen)}</td>
           <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td></tr>`;
       }).join("");
       renderFoot();
     }
 
     function renderFoot() {
-      const s = { dt: 0, ca: 0, nvl: 0, mb: 0, vc: 0, cp: 0, con: 0 };
-      rows.forEach(r => { s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
+      const s = { dt: 0, ca: 0, nvl: 0, cl: 0, mb: 0, vc: 0, cp: 0, con: 0, tl: 0 }, sl = Object.fromEntries(LUONG.map(([, k]) => [k, 0]));
+      rows.forEach(r => { LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td>
-        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td class="grp">${fmt(s.mb)}</td><td>${fmt(s.vc)}</td>
+        <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.mb)}</td><td>${fmt(s.vc)}</td>
         <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td></tr>`;
       const bad = rows.filter(r => !caValid(r.soCaIn, r.soMayIn));
       $("caWarn").hidden = !bad.length;
@@ -190,7 +210,7 @@
     const headers = () => ({ Accept: "application/vnd.github+json", ...(token() ? { Authorization: `Bearer ${token()}` } : {}) });
 
     function buildJson() {
-      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), nvl: r1(r.nvl), matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai) });
+      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai) });
       return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, rows: rows.map(round) }, null, 2) + "\n";
     }
 
