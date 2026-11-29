@@ -97,6 +97,7 @@
     .cfg.note { width: 170px; text-align: left; }
     #buyRows tr.yr td { background: #f1f5f9; font-weight: 700; color: #334155; font-size: 12px; padding: 4px 8px; text-align: left; }
     #buyRows tr.before td { background: #fffbeb; }
+    #buyRows tr.flash td { background: #dbeafe !important; transition: background .6s; }
     #buyRows .tl { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2563eb; margin-right: 6px; box-shadow: 0 0 0 3px #dbeafe; }
     .cfg { width: 72px; padding: 3px 6px; font-size: 12px; text-align: right; border-radius: 5px; }
     td.tdt { color: #1e40af; }
@@ -256,7 +257,7 @@
       // trả trước ngay tháng mua, phần còn lại trả chậm đều trong soThang tháng kế tiếp
       const rowOf = Object.fromEntries(rows.map(r => [r.thang, r]));  // tháng → dòng (tháng mua có thể trước bảng)
       const addPurchase = (p) => {
-        p.tong = p.soMay * p.giaMay;
+        p.tong = p.soMay * (+p.giaMay || 0);
         p.traTruoc = Math.min(p.tong, Math.max(0, p.traTruoc ?? traTruocMay * p.soMay));
         p.soThang = Math.max(1, Math.round(p.soThang ?? N));
         p.gopThang = (p.tong - p.traTruoc) / p.soThang; p.tu = null; p.den = null;
@@ -397,7 +398,7 @@
       $("buyRows").innerHTML = purchases.length ? purchases.map((p, i) => {
         const k = p.tuDong ? "auto:" + p.thang : "m:" + p.idx;
         const num = (f, v, step = 1, min = 0) => `<input class="cfg" type="number" min="${min}" step="${step}" data-f="${f}" data-k="${k}" value="${v}">`;
-        const money = (f, ty) => `<input class="cfg vnd" type="text" inputmode="numeric" data-f="${f}" data-k="${k}" value="${vnd(ty)}" title="${fmt(ty)}">`;
+        const money = (f, ty) => `<input class="cfg vnd" type="text" inputmode="numeric" data-f="${f}" data-k="${k}" value="${ty == null ? "" : vnd(ty)}" placeholder="Nhập giá" title="${fmt(+ty || 0)}">`;
         const thang = p.tuDong ? mmyy(p.thang)
           : `<select class="cfg sel" data-f="thang" data-k="${k}">${months.map(m => `<option value="${m}"${m === p.thang ? " selected" : ""}>${mmyy(m)}</option>`).join("")}</select>`;
         const loai = p.tuDong ? `${iconOf(p)} ${esc(p.ten)} <span class="muted2">(tự động)</span>`
@@ -560,7 +561,7 @@
       pop.innerHTML = `<div class="t">Mua máy tháng ${mmyy(thang)}</div>
         <div class="types">${list.map((m, i) => `<button type="button" data-i="${i}"${i ? "" : ' class="on"'}><b>${m.iconImg ? `<img src="${m.iconImg}" alt="" style="width:24px;height:24px">` : m.icon}</b>${esc(m.ten)}</button>`).join("")}</div>
         <div class="row"><label>Số máy<input type="number" id="bSo" min="1" step="1" value="1"></label>
-          <label>Giá/máy (VND)<input type="text" inputmode="numeric" id="bGia" value="${vnd(+chon.giaMay || num("giamay"))}" style="width:120px"></label>
+          <label>Giá/máy (VND)<input type="text" inputmode="numeric" id="bGia" value="${+chon.giaMay ? vnd(chon.giaMay) : ""}" placeholder="Nhập giá" style="width:120px"></label>
           <button type="button" class="ok" id="bOk">Thêm</button></div>`;
       document.body.appendChild(pop);
       const b = btn.getBoundingClientRect();
@@ -571,7 +572,7 @@
         const t = ev.target.closest("[data-i]");
         if (t) { chon = list[+t.dataset.i]; pop.querySelectorAll(".types button").forEach(x => x.classList.toggle("on", x === t)); if (+chon.giaMay) pop.querySelector("#bGia").value = vnd(chon.giaMay); }
         if (ev.target.id === "bOk") {
-          const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = parseVnd(pop.querySelector("#bGia").value);
+          const so = Math.max(1, Math.round(+pop.querySelector("#bSo").value || 1)), giaM = pop.querySelector("#bGia").value.trim() ? parseVnd(pop.querySelector("#bGia").value) : null;
           muaThem.push({ thang, machineId: chon.id, icon: chon.icon, ten: chon.ten, soMay: so, giaMay: giaM });
           closeBuy(); render(); scheduleSave();
         }
@@ -584,9 +585,12 @@
       const t = machineList[0] || { id: "m1", icon: "🖨️", ten: "Máy in", giaMay: 0 };
       const now = new Date(), nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       const thang = nowKey >= BUY_FROM && nowKey <= rows.at(-1).thang ? nowKey : rows[0].thang;
-      muaThem.push({ thang, machineId: t.id, icon: t.icon, ten: t.ten, soMay: 1, giaMay: +t.giaMay || num("giamay") });
+      muaThem.push({ thang, machineId: t.id, icon: t.icon, ten: t.ten, soMay: 1, giaMay: null });  // giá để trống, người dùng tự nhập
       render(); scheduleSave();
-      $("buyDlg").querySelector(".dlgbody").scrollTop = 1e6;
+      // cuộn tới dòng vừa thêm, nháy sáng và đặt con trỏ vào ô giá
+      const k = `m:${muaThem.length - 1}`, gia = $("buyRows").querySelector(`input[data-f="giaMay"][data-k="${k}"]`);
+      const tr = gia?.closest("tr");
+      if (tr) { tr.scrollIntoView({ block: "center", behavior: "smooth" }); tr.classList.add("flash"); setTimeout(() => tr.classList.remove("flash"), 2500); setTimeout(() => gia.focus(), 300); }
     });
     $("buyDlg").addEventListener("click", (e) => { if (e.target === $("buyDlg")) $("buyDlg").close(); });
     $("buyRows").addEventListener("input", (e) => {
@@ -598,7 +602,7 @@
       const [kind, id] = el.dataset.k.split(/:(.+)/), f = el.dataset.f;
       let v = el.value;
       if (f === "soThang" || f === "soMay") v = Math.max(1, Math.round(+v || 1));
-      else if (f === "giaMay" || f === "traTruoc") v = el.classList.contains("vnd") ? parseVnd(v) : Math.max(0, +v || 0);
+      else if (f === "giaMay" || f === "traTruoc") v = el.classList.contains("vnd") ? (f === "giaMay" && !v.trim() ? null : parseVnd(v)) : Math.max(0, +v || 0);
       else if (f === "dienGiai") v = v.trim();
       if (kind === "auto") gopCfg[id] = { ...(gopCfg[id] || {}), [f]: v };
       else if (muaThem[+id]) {
