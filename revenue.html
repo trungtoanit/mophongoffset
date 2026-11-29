@@ -332,7 +332,11 @@
           body: JSON.stringify({ message: `Cập nhật dữ liệu doanh thu (${currentUser()})`, content: b64enc(buildJson()), branch: "main", ...(sha ? { sha } : {}) })
         });
         if ((res.status === 409 || res.status === 422) && retry) { await fetchRemote().catch(() => {}); saving = false; return save(false); }
-        if (res.status === 401 || res.status === 403) throw new Error("Token không hợp lệ hoặc không có quyền ghi");
+        if (res.status === 401) throw new Error("token sai hoặc đã hết hạn — tạo token mới");
+        if (res.status === 403 || res.status === 404) {
+          const msg = (await res.json().catch(() => ({}))).message || "";
+          throw new Error(`token chưa có quyền ghi file (GitHub: ${msg || res.status}). Sửa token: chọn repo mophongoffset và Contents = Read and write`);
+        }
         if (!res.ok) throw new Error(`GitHub ${res.status}`);
         sha = (await res.json()).content.sha;
         setStatus(`Đã lưu vào ${FILE} lúc ${new Date().toLocaleTimeString("vi-VN")}`, "ok");
