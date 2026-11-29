@@ -79,6 +79,7 @@
             <label>Đến (tỷ)<input type="number" id="to" min="0" step="1"></label>
             <label>Bước/tháng<input type="number" id="step" min="0.1" step="0.1"></label>
             <label>DT/máy<input type="number" id="dtmay" min="0.1" step="0.5"></label>
+            <label>DT/ca (tỷ)<input type="number" id="dtca" min="0.1" step="0.5"></label>
             <label>NVL %<input type="number" id="nvl" min="0" step="0.5"></label>
             <label>MB (tỷ)<input type="number" id="matbang" min="0" step="0.05"></label>
             <label>VC %<input type="number" id="vanchuyen" min="0" step="0.5"></label>
@@ -104,7 +105,7 @@
           </div>
           <div class="gh" id="connectedBox" hidden>GitHub: đã kết nối · <button type="button" class="link" id="disconnect">Ngắt</button></div>
           <div class="gh"><button type="button" class="link" id="reset">Khôi phục mặc định</button></div>
-          <div class="help">Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên). Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (mặc định = số máy in, xoá ô để bỏ sửa). Đơn vị: 10,2 tỷ; dưới 1 tỷ ghi theo triệu (800tr).</div>
+          <div class="help">Số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên). Số máy in = doanh thu ÷ DT 1 máy (làm tròn lên), tự nâng lên nếu cần để số ca in < 2 × số máy. Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng, phải nhỏ hơn 2 × số máy in (xoá ô để về mặc định). Đơn vị: 10,2 tỷ; dưới 1 tỷ ghi theo triệu (800tr).</div>
         </div>
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
@@ -147,7 +148,7 @@
       if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
       return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
     };
-    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
+    const DEFAULTS = { start: "2027-01", from: 10, to: 40, step: 1, dtmay: 5, dtca: 3, nvl: 65, matbang: 0.8, vanchuyen: 3, quanly: 3, taichinh: 1.2, giamay: 5, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
     const LUONG = [["pIn", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
     const KEYS = Object.keys(DEFAULTS);
     const REPO = "trungtoanit/mophongoffset", FILE = "data/revenue.json", TOKEN_KEY = "mophong_gh_token";
@@ -173,19 +174,22 @@
       const from = +$("from").value, to = +$("to").value, step = Math.abs(+$("step").value) || 1;
       const dir = to >= from ? 1 : -1;
       const n = Math.min(Math.floor(Math.abs(to - from) / step + 1e-9) + 1, 240);
-      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), tc = num("taichinh"), ql = num("quanly") / 100, dtmay = num("dtmay") || 1;
+      const nvl = num("nvl") / 100, vc = num("vanchuyen") / 100, mb = num("matbang"), tc = num("taichinh"), ql = num("quanly") / 100, dtmay = num("dtmay") || 1, dtca = num("dtca") || 1;
       const pIn = num("pIn") / 100;
       const tyLe = Object.fromEntries(LUONG.slice(1).map(([id, k]) => [k, num(id) / 100]));  // % doanh thu
       const inMoiCa = num("lInCa") / 1000;                                                   // triệu → tỷ
       rows = Array.from({ length: n }, (_, i) => {
         const d = new Date(y, m - 1 + i, 1);
         const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        const dt = from + dir * step * i, may = Math.ceil(dt / dtmay - 1e-9);
-        const sua = key in caIn, ca = sua ? caIn[key] : may;
+        // số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên)
+        // số máy = doanh thu ÷ DT 1 máy, nâng lên nếu cần để số ca < 2 × số máy
+        const dt = from + dir * step * i, caMacDinh = Math.ceil(dt / dtca - 1e-9);
+        const mayTheoDT = Math.ceil(dt / dtmay - 1e-9), may = Math.max(mayTheoDT, Math.floor(caMacDinh / 2) + 1);
+        const sua = key in caIn, ca = sua ? caIn[key] : caMacDinh;
         // mặc định lương In = % doanh thu; tháng nào sửa số ca thì = số ca × tiền/ca
         const luong = { in: sua ? ca * inMoiCa : dt * pIn, ...Object.fromEntries(Object.entries(tyLe).map(([k, p]) => [k, dt * p])) };
         const tongLuong = Object.values(luong).reduce((a, b) => a + b, 0);
-        const r = { thang: key, doanhThu: dt, soMayIn: may, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
+        const r = { thang: key, doanhThu: dt, soMayIn: may, mayNangLen: may > mayTheoDT, soCaIn: ca, caDaSua: sua, nvl: dt * nvl, luong, tongLuong, matBang: mb, vanChuyen: dt * vc, quanLy: dt * ql };
         r.chenhLech = r.doanhThu - r.nvl;
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen + r.quanLy;
         r.conLai = r.doanhThu - r.tongChiPhi;
@@ -224,7 +228,7 @@
         const [yy, mm] = r.thang.split("-"), isNow = r.thang === nowKey, bad = !caValid(r.soCaIn, r.soMayIn);
         return `<tr${isNow ? ' class="now" id="now"' : ""}><td class="l muted2">${i + 1}</td>
           <td class="l">${mm}/${yy.slice(2)}${isNow ? '<span class="badge">Tháng này</span>' : ""}</td>
-          <td class="b">${fmt(r.doanhThu)}</td><td>${r.soMayIn}</td>
+          <td class="b">${fmt(r.doanhThu)}</td><td${r.mayNangLen ? ` title="Nâng từ ${Math.ceil(r.doanhThu / (num('dtmay') || 1) - 1e-9)} lên ${r.soMayIn} máy để số ca in < 2 × số máy" style="color:#b45309;font-weight:700"` : ""}>${r.soMayIn}</td>
           <td><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" max="${Math.max(0, 2 * r.soMayIn - 1)}" data-k="${r.thang}" data-may="${r.soMayIn}" value="${r.soCaIn}" title="Phải nhỏ hơn ${2 * r.soMayIn}"></td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
