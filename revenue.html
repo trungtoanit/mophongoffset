@@ -37,8 +37,8 @@
     thead tr.g th[colspan] { text-align: center; border-bottom: 1px solid #e5e7eb; }
     .note { font-size: 13px; color: #6b7280; margin: 0 0 16px; }
     .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; overflow: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    th, td { padding: 7px 4px; border-bottom: 1px solid #eef0f3; text-align: right; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    th, td { padding: 7px 3px; border-bottom: 1px solid #eef0f3; text-align: right; }
     th.l, td.l { text-align: left; }
     td.muted2 { color: #6b7280; }
     thead th { color: #6b7280; font-weight: 600; font-size: 12px; white-space: normal; background: #f9fafb; position: sticky; top: 0; z-index: 2; box-shadow: inset 0 -1px 0 #e5e7eb; }
@@ -62,6 +62,8 @@
     td.gop { position: relative; padding-right: 24px; }
     td.gop .plus { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; margin: 0; padding: 0; border-radius: 50%; font-size: 13px; line-height: 18px; background: #2563eb; color: #fff; opacity: 0; }
     td.gop:hover .plus, td.gop .plus:focus { opacity: 1; }
+    .gopdetail tr.pick { cursor: pointer; } .gopdetail tr.pick:hover td { background: #eef4ff; }
+    td.gop .bico:hover { outline: 2px solid #2563eb; border-radius: 4px; }
     td.gop .bico { margin-right: 2px; cursor: help; font-size: 13px; vertical-align: middle; }
     td.gop .bico img.mi { width: 16px; height: 16px; }
     td.gop .mark { color: #2563eb; font-size: 9px; margin-right: 4px; vertical-align: middle; }
@@ -106,6 +108,17 @@
     #buyRows .tl { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #2563eb; margin-right: 6px; box-shadow: 0 0 0 3px #dbeafe; }
     .cfg { width: 72px; padding: 3px 6px; font-size: 12px; text-align: right; border-radius: 5px; }
     td.tdt { color: #1e40af; }
+    .gopamt { font: inherit; font-weight: 600; color: #1d4ed8; text-decoration: underline dotted; cursor: pointer; }
+    .gopdetail { width: 350px; }
+    .gopdetail table { width: 100%; font-size: 12px; }
+    .gopdetail th, .gopdetail td { position: static; padding: 5px 4px; box-shadow: none; }
+    .gopdetail tfoot td { background: #f9fafb; font-weight: 700; }
+    .gopdetail .muted2 { font-size: 11px; }
+    .gopdetail .tag { display: inline-block; padding: 1px 6px; border-radius: 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .gopdetail .tag.coc { background: #fef3c7; color: #b45309; }
+    .gopdetail .tag.gop { background: #dbeafe; color: #1d4ed8; }
+    td.dongtien { color: #047857; }
+    td.dongtien.am { color: #dc2626; }
     .badge { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; }
   </style>
 </head>
@@ -171,7 +184,7 @@
             <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="7" class="grp">Lương công nhân</th>
             <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hQL" title="Chi phí quản lý">CPQL</th>
-            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th><th rowspan="2" class="grp">Tài chính</th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th>
+            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2">Còn lại</th><th rowspan="2" class="grp">Tài chính</th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th><th rowspan="2" class="grp" title="Còn lại − Tài chính − Góp máy">Dòng tiền</th>
           </tr>
           <tr><th class="grp" id="hIn">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th></tr>
         </thead>
@@ -252,7 +265,7 @@
         r.tongChiPhi = r.nvl + r.tongLuong + r.matBang + r.vanChuyen + r.quanLy;
         r.conLai = r.doanhThu - r.tongChiPhi;
         r.taiChinh = tc;
-        r.gopMay = 0; r.conNoMay = 0; r.muaThang = [];
+        r.gopMay = 0; r.conNoMay = 0; r.muaThang = []; r.gopItems = [];
         return r;
       });
       // mua máy: tháng nào số máy tăng so với tháng trước → mua thêm; góp đều trong N tháng kế tiếp
@@ -268,11 +281,11 @@
         p.gopThang = (p.tong - p.traTruoc) / p.soThang; p.tu = null; p.den = null;
         // tiền cọc tính ở tháng mua; tiền góp bắt đầu từ tháng nghiệm thu (mặc định tháng sau tháng mua)
         p.nghiemThu = p.nghiemThu && p.nghiemThu >= p.thang ? p.nghiemThu : addMonth(p.thang, 1);
-        if (rowOf[p.thang]) rowOf[p.thang].gopMay += p.traTruoc;
+        if (rowOf[p.thang] && p.traTruoc) { rowOf[p.thang].gopMay += p.traTruoc; rowOf[p.thang].gopItems.push({ p, loai: "coc", tien: p.traTruoc }); }
         for (let k = 0; k < p.soThang; k++) {
           const key = addMonth(p.nghiemThu, k);
           p.tu ??= key; p.den = key;
-          if (rowOf[key]) rowOf[key].gopMay += p.gopThang;
+          if (rowOf[key] && p.gopThang) { rowOf[key].gopMay += p.gopThang; rowOf[key].gopItems.push({ p, loai: "gop", ky: k + 1, tien: p.gopThang }); }
         }
         purchases.push(p);
       };
@@ -286,6 +299,7 @@
       purchases.sort((a, b) => a.thang.localeCompare(b.thang) || (b.tuDong - a.tuDong));
       // máy mua trong tháng + tổng tiền còn phải góp (sau khi trả tháng đó)
       purchases.forEach(p => { if (rowOf[p.thang]) rowOf[p.thang].muaThang.push(p); });
+      rows.forEach(r => { r.dongTien = r.conLai - r.taiChinh - r.gopMay; });  // dòng tiền = còn lại − tài chính − góp máy
       rows.forEach(r => {
         r.conNoMay = purchases.reduce((sum, p) => {
           if (r.thang < p.thang) return sum;                     // chưa mua
@@ -319,7 +333,7 @@
           <td class="cacell"><input class="ca${bad ? " bad" : ""}${r.caDaSua ? " edited" : ""}" type="number" min="0" step="1" data-k="${r.thang}" value="${r.soCaIn}" title="Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng">${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">!${r.caTrong}</span>` : ""}</td>
           <td class="grp">${fmt(r.nvl)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="b">${fmt(r.chenhLechF)}</td><td class="b tdt">${fmt(r.tongChenhLech)}</td><td class="grp">${fmt(r.matBang)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b">${fmt(r.tongLuong)}</td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.quanLy)}</td>
-          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" title="${esc(buyTip(p))}">${iconOf(p)}</span>`).join("")}${fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td></tr>`;
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b"${r.conLai < 0 ? ' style="color:#dc2626"' : ""}>${fmt(r.conLai)}</td><td class="grp">${fmt(r.taiChinh)}</td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}">${fmt(r.dongTien)}</td></tr>`;
       }).join("");
       renderFoot();
     }
@@ -332,6 +346,17 @@
       return m?.iconImg ? `<img src="${m.iconImg}" alt="" class="mi">` : (m?.icon || p.icon || "");
     }
     // chi tiết máy khi rê chuột lên icon
+    const pkey = (p) => p.tuDong ? "auto:" + p.thang : "m:" + p.idx;
+    // mở lịch sử mua máy và nhảy tới dòng của máy đó để sửa
+    function editPurchase(k) {
+      closeBuy();
+      if (!$("buyDlg").open) $("buyDlg").showModal();
+      renderPurchases();
+      const tr = $("buyRows").querySelector(`[data-k="${k}"]`)?.closest("tr");
+      if (!tr) return;
+      tr.scrollIntoView({ block: "center" }); tr.classList.add("flash"); setTimeout(() => tr.classList.remove("flash"), 2500);
+      (tr.querySelector('input[data-f="giaMay"]') || tr.querySelector("input"))?.focus();
+    }
     const buyTip = (p) => [
       `${p.ten}${p.tuDong ? " (tự động)" : ""} — mua ${mmyy(p.thang)}`,
       p.dienGiai ? `Diễn giải: ${p.dienGiai}` : null,
@@ -429,12 +454,12 @@
     }
 
     function renderFoot() {
-      const s = { dt: 0, clf: 0, tcl: 0, dtf: 0, tdt: 0, ca: 0, nvl: 0, cl: 0, mb: 0, vc: 0, cp: 0, con: 0, tl: 0, tc: 0, ql: 0, gm: 0 }, sl = Object.fromEntries(LUONG.map(([, k]) => [k, 0]));
-      rows.forEach(r => { s.clf += r.chenhLechF; s.tcl += r.tongChenhLech; s.dtf += r.doanhThuF; s.tdt += r.tongDoanhThu; LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.tc += r.taiChinh; s.ql += r.quanLy; s.gm += r.gopMay; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
+      const s = { dt: 0, dtien: 0, clf: 0, tcl: 0, dtf: 0, tdt: 0, ca: 0, nvl: 0, cl: 0, mb: 0, vc: 0, cp: 0, con: 0, tl: 0, tc: 0, ql: 0, gm: 0 }, sl = Object.fromEntries(LUONG.map(([, k]) => [k, 0]));
+      rows.forEach(r => { s.dtien += r.dongTien; s.clf += r.chenhLechF; s.tcl += r.tongChenhLech; s.dtf += r.doanhThuF; s.tdt += r.tongDoanhThu; LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.tc += r.taiChinh; s.ql += r.quanLy; s.gm += r.gopMay; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.cp += r.tongChiPhi; s.con += r.conLai; });
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng (${rows.length} tháng)</td><td>${fmt(s.dt)}</td><td>${fmt(s.dtf)}</td><td>${fmt(s.tdt)}</td>
         <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmt(s.nvl)}</td><td>${fmt(s.cl)}</td><td>${fmt(s.clf)}</td><td>${fmt(s.tcl)}</td><td class="grp">${fmt(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(sl[k])}</td>`).join("")}<td>${fmt(s.tl)}</td><td class="grp">${fmt(s.vc)}</td><td>${fmt(s.ql)}</td>
-        <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td><td>${fmt(rows.at(-1)?.conNoMay || 0)}</td></tr>`;
+        <td class="grp">${fmt(s.cp)}</td><td>${fmt(s.con)}</td><td class="grp">${fmt(s.tc)}</td><td>${fmt(s.gm)}</td><td>${fmt(rows.at(-1)?.conNoMay || 0)}</td><td class="grp dongtien${s.dtien < 0 ? " am" : ""}">${fmt(s.dtien)}</td></tr>`;
       renderPurchases();
       const bad = rows.filter(r => !caValid(r.soCaIn));
       $("caWarn").hidden = !bad.length;
@@ -465,7 +490,7 @@
     const headers = () => ({ Accept: "application/vnd.github+json", ...(token() ? { Authorization: `Bearer ${token()}` } : {}) });
 
     function buildJson() {
-      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), doanhThuF: r1(r.doanhThuF), tongDoanhThu: r1(r.tongDoanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), chenhLechF: r1(r.chenhLechF), tongChenhLech: r1(r.tongChenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), conNoMay: r1(r.conNoMay), muaThang: undefined, taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
+      const round = (r) => ({ ...r, doanhThu: r1(r.doanhThu), doanhThuF: r1(r.doanhThuF), tongDoanhThu: r1(r.tongDoanhThu), nvl: r1(r.nvl), chenhLech: r1(r.chenhLech), chenhLechF: r1(r.chenhLechF), tongChenhLech: r1(r.tongChenhLech), luongCongNhan: Object.fromEntries(Object.entries(r.luong).map(([k, v]) => [k, r1(v)])), tongLuong: r1(r.tongLuong), luong: undefined, matBang: r1(r.matBang), vanChuyen: r1(r.vanChuyen), tongChiPhi: r1(r.tongChiPhi), conLai: r1(r.conLai), conNoMay: r1(r.conNoMay), dongTien: r1(r.dongTien), muaThang: undefined, gopItems: undefined, taiChinh: r1(r.taiChinh), quanLy: r1(r.quanLy), gopMay: r1(r.gopMay) });
       return JSON.stringify({ updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "tỷ đồng", settings: settings(), soCaIn: caIn, muaThem, gopCfg, rows: rows.map(round), muaMay: purchases.map(p => ({ ...p, idx: undefined, giaMay: r1(p.giaMay), tong: r1(p.tong), gopThang: r1(p.gopThang) })) }, null, 2) + "\n";
     }
 
@@ -599,6 +624,26 @@
       });
     });
     document.addEventListener("click", (e) => { if (!e.target.closest(".buypop")) closeBuy(); });
+
+    // bấm số tiền góp máy → diễn giải các khoản góp của tháng đó
+    $("rows").addEventListener("click", (e) => {
+      const ic = e.target.closest(".bico"); if (ic) { e.stopPropagation(); editPurchase(ic.dataset.pk); return; }
+      const btn = e.target.closest(".gopamt"); if (!btn) return;
+      e.stopPropagation(); closeBuy();
+      const r = rows.find(x => x.thang === btn.dataset.k); if (!r) return;
+      const pop = document.createElement("div"); pop.className = "buypop gopdetail";
+      pop.innerHTML = `<div class="t">Góp máy tháng ${mmyy(r.thang)} · ${fmt(r.gopMay)}</div>
+        <table><thead><tr><th class="l">Máy</th><th class="l">Khoản</th><th>Số tiền</th></tr></thead><tbody>
+        ${r.gopItems.map(it => `<tr class="pick" data-pk="${pkey(it.p)}" title="Bấm để sửa máy này"><td class="l">${iconOf(it.p)} ${esc(it.p.ten)}${it.p.dienGiai ? `<div class="muted2">${esc(it.p.dienGiai)}</div>` : ""}<div class="muted2">mua ${mmyy(it.p.thang)}</div></td>
+          <td class="l">${it.loai === "coc" ? '<span class="tag coc">Đặt cọc</span>' : `<span class="tag gop">Góp kỳ ${it.ky}/${it.p.soThang}</span>`}</td>
+          <td class="b">${fmt(it.tien)}</td></tr>`).join("")}
+        </tbody><tfoot><tr><td class="l" colspan="2">Tổng</td><td class="b">${fmt(r.gopMay)}</td></tr></tfoot></table>`;
+      document.body.appendChild(pop);
+      const b = btn.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - 360, b.right - 350)) + "px";
+      pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
+      pop.addEventListener("click", (ev) => { ev.stopPropagation(); const tr = ev.target.closest(".pick"); if (tr) editPurchase(tr.dataset.pk); });
+    });
     $("openBuy").addEventListener("click", () => { $("buyDlg").showModal(); renderPurchases(); });
     addEventListener("resize", () => { if ($("buyDlg").open) renderBuyChart(); });
     $("closeBuy").addEventListener("click", () => $("buyDlg").close());
