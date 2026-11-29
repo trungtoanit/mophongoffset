@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T15:26:40.156Z",
+  "updatedAt": "2026-11-29T15:26:48.393Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -201,7 +201,11 @@
       "traTruoc": 0.37
     }
   ],
-  "gopCfg": {},
+  "gopCfg": {
+    "2027-04": {
+      "dienGiai": "Máy in số 4"
+    }
+  },
   "rows": [
     {
       "thang": "2026-11",
@@ -1584,6 +1588,7 @@
       "tuDong": true,
       "soMay": 1,
       "giaMay": 5,
+      "dienGiai": "Máy in số 4",
       "tong": 5,
       "traTruoc": 0,
       "soThang": 12,
