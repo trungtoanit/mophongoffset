@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:18:19.042Z",
+  "updatedAt": "2026-11-29T14:18:30.142Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -101,7 +101,8 @@
       "icon": "✋",
       "ten": "Máy bế tay",
       "soMay": 1,
-      "giaMay": 0.105
+      "giaMay": 0.105,
+      "soThang": 6
     }
   ],
   "gopCfg": {},
@@ -195,7 +196,7 @@
       "conLai": 1.8,
       "taiChinh": 1.2,
       "gopMay": 1.2,
-      "conNoMay": 8.6,
+      "conNoMay": 8.5,
       "luongCongNhan": {
         "in": 0.24,
         "canMang": 0.036,
@@ -228,7 +229,7 @@
       "conLai": 2,
       "taiChinh": 1.2,
       "gopMay": 1.2,
-      "conNoMay": 17.4,
+      "conNoMay": 17.3,
       "luongCongNhan": {
         "in": 0.26,
         "canMang": 0.039,
@@ -1185,13 +1186,13 @@
       "ten": "Máy bế tay",
       "soMay": 1,
       "giaMay": 0.105,
+      "soThang": 6,
       "tuDong": false,
       "tong": 0.105,
       "traTruoc": 0,
-      "soThang": 12,
-      "gopThang": 0.009,
+      "gopThang": 0.017,
       "tu": "2026-12",
-      "den": "2027-11"
+      "den": "2027-05"
     },
     {
       "thang": "2027-01",
