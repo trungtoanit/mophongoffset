@@ -251,6 +251,26 @@
         img.onerror = fail; img.src = "data:image/png;base64," + b64;
       });
     }
+    // mô tả từng loại máy bao bì để AI vẽ đúng hình dáng
+    const MACHINE_LOOK = [
+      [/in/, "a sheet-fed offset printing press with 4 to 6 color printing units in a row, sheet feeder pile on one end and delivery pile on the other (like a Heidelberg Speedmaster)"],
+      [/bồi/, "a flute laminator machine that mounts printed paper sheets onto corrugated cardboard, with a long conveyor, glue rollers and stacked corrugated boards"],
+      [/cán màng/, "a film laminating machine with a big roll of clear plastic film on top and heated steel rollers laminating printed paper sheets"],
+      [/phủ/, "a UV varnish coating machine with a coating roller unit, a conveyor belt and a glowing UV curing tunnel"],
+      [/bế tay/, "a manual platen die-cutting press for paper boxes, a heavy vertical clamshell press with a flat cutting plate and an operator lever"],
+      [/bế tự động/, "an automatic flatbed die-cutting machine for folding cartons (like a Bobst die-cutter), long enclosed body with sheet feeder and stripping section"],
+      [/duplex/, "a folder-gluer machine for duplex paperboard boxes, a long low conveyor line folding and gluing flat carton blanks"],
+      [/1 mảnh|một mảnh/, "a folder-gluer machine for one-piece corrugated carton boxes, long conveyor with folding belts and finished flat boxes stacked at the end"],
+      [/2 mảnh|hai mảnh/, "a box gluing machine that joins two-piece corrugated carton boxes, conveyor with glue units and brown carton boxes"],
+    ];
+    function iconPrompt(m) {
+      const name = m.ten.toLowerCase();
+      const look = (MACHINE_LOOK.find(([re]) => re.test(name.replace(/^máy\s*/, ""))) || [])[1]
+        || `an industrial machine called "${m.ten}" used in a paper packaging and carton box factory`;
+      return `3D isometric icon of ${look}. Industrial factory equipment for printing and paper packaging (carton boxes). `
+        + `Clean modern 3D render style, light gray and steel blue machine body with orange accents, soft shadows, `
+        + `single machine centered, plain white background, no text, no letters, no logos, no people.`;
+    }
     let drawing = false;
     async function drawIcons(list) {
       if (!aiKey()) { setStatus("Nhập OpenAI API key ở góc phải trước khi vẽ icon", "err"); $("aiKey").focus(); return; }
@@ -261,7 +281,7 @@
         setStatus(`Đang vẽ icon "${m.ten}" (${done + 1}/${list.length})…`, "busy");
         document.querySelector(`.card[data-id="${m.id}"] .icon`)?.classList.add("busy");
         try {
-          const prompt = `A simple flat vector icon of a "${m.ten}" — an industrial machine used in an offset printing and paper packaging factory. Clean minimal style, soft colors, centered, single object, no background, no text, no letters.`;
+          const prompt = iconPrompt(m);
           m.iconImg = await shrink(await generate(prompt));
           done++; render();
         } catch (e) {
