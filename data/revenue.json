@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:22:23.942Z",
+  "updatedAt": "2026-11-29T14:22:30.771Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -103,7 +103,8 @@
       "icon": "🖨️",
       "ten": "Máy in",
       "soMay": 1,
-      "giaMay": null
+      "giaMay": null,
+      "dienGiai": "Máy bế tự động DGM"
     }
   ],
   "gopCfg": {},
@@ -1271,6 +1272,7 @@
       "ten": "Máy in",
       "soMay": 1,
       "giaMay": 0,
+      "dienGiai": "Máy bế tự động DGM",
       "tuDong": false,
       "tong": 0,
       "traTruoc": 0,
