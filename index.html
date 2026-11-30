@@ -4,23 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mô phỏng Offset</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="auth.js"></script>
-  <script>requireAuth();</script>
-  <script src="autoreload.js" defer></script>
+  <!-- Trang chủ = Bảng doanh thu -->
+  <meta http-equiv="refresh" content="0; url=revenue.html">
+  <script>location.replace("revenue.html");</script>
 </head>
 <body>
-  <header class="topbar">
-    <strong>Mô phỏng Offset</strong>
-    <span>Xin chào, <b id="user"></b> · <button class="link" onclick="logout()">Đăng xuất</button></span>
-  </header>
-  <main class="content">
-    <h1>Trang chủ</h1>
-    <p class="muted">Đăng nhập thành công. Chọn mục bên dưới:</p>
-    <p><a href="revenue.html" style="color:#2563eb;font-weight:600">→ Bảng doanh thu Offset</a></p>
-    <p><a href="machines.html" style="color:#2563eb;font-weight:600">→ Danh sách máy</a></p>
-    <p><a href="loans.html" style="color:#2563eb;font-weight:600">→ Quản lý khoản vay</a></p>
-  </main>
-  <script>document.getElementById("user").textContent = currentUser();</script>
+  <p><a href="revenue.html">→ Bảng doanh thu Offset</a></p>
 </body>
 </html>
