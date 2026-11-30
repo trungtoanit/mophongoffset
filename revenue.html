@@ -327,6 +327,9 @@
     const mayChoCa = (ca) => ca > 0 ? Math.ceil(ca / 2) + 1 : 0;
     const caValid = (ca) => Number.isInteger(ca) && ca >= 0;
 
+    // 6 khoản tài chính mặc định (tc1…tc6, chia đều mức "Tài chính" trong ⚙) chỉ là số giả định:
+    // khi đã có danh sách khoản vay thì cột Tài chính lấy theo khoản vay, bỏ qua các khoản này
+    const tcThayBangVay = (t) => loanList.length > 0 && /^tc[1-9]$/.test(t.id) && !t.dienGiai;
     function compute() {
       if (!taiChinhList) {  // lần đầu: chia mức tài chính mặc định đều cho các ngân hàng
         const per = num("taichinh") / NGAN_HANG.length;
@@ -360,7 +363,7 @@
         r.tongChiPhi = r.nvlTinh + r.luongTinh + r.matBang + r.vanChuyen + r.tienDien + r.hoaHong;
         r.conLai = r.tongDoanhThu - r.tongChiPhi;  // còn lại = tổng doanh thu (Offset + Flexo) − tổng chi phí
         // tài chính = tổng các khoản đang trả trong tháng
-        r.tcItems = taiChinhList.filter(t => (!t.tu || key >= t.tu) && (!t.den || key <= t.den) && +t.traThang > 0);
+        r.tcItems = taiChinhList.filter(t => !tcThayBangVay(t) && (!t.tu || key >= t.tu) && (!t.den || key <= t.den) && +t.traThang > 0);
         // khoản vay (trang Khoản vay): gốc + lãi + phí phải trả trong tháng, đổi VND → tỷ
         r.vayItems = loanList.map((l, i) => ({ ten: l.nganHang || `Khoản vay ${i + 1}`, hd: l.soHopDong || "", ...LOANS.month(l, key) })).filter(v => v.tong > 0)
           .map(v => ({ ...v, goc: v.goc / 1e9, lai: v.lai / 1e9, phi: v.phi / 1e9, tong: v.tong / 1e9 }));
@@ -886,10 +889,11 @@
       const span = (t) => { const a = t.tu || first, b = t.den || last; let n = 0; for (let m = a; m <= b; m = addMonth(m, 1)) n++; return n; };
       let total = 0, perMonth = 0;
       $("tcRows").innerHTML = taiChinhList.map((t, i) => {
-        const n = span(t), tong = n * (+t.traThang || 0); total += tong;
+        const n = span(t), tong = n * (+t.traThang || 0); if (!tcThayBangVay(t)) total += tong;
         const active = tcFocusMonth && (!t.tu || tcFocusMonth >= t.tu) && (!t.den || tcFocusMonth <= t.den);
         if (active) perMonth += +t.traThang || 0;
-        return `<tr data-i="${i}"${active ? ' class="on"' : ""}><td class="l muted2">${i + 1}</td>
+        const bo = tcThayBangVay(t);
+        return `<tr data-i="${i}"${active && !bo ? ' class="on"' : ""}${bo ? ' style="opacity:.45" title="Số giả định — không tính vì đã có danh sách khoản vay"' : ""}><td class="l muted2">${i + 1}${bo ? " ⊘" : ""}</td>
           <td class="l"><input class="cfg nh" list="nhList" data-f="nganHang" value="${esc(t.nganHang)}"></td>
           <td class="l"><input class="cfg note" data-f="dienGiai" value="${esc(t.dienGiai || "")}" placeholder="vd: vay mua máy in"></td>
           <td><input class="cfg vnd" inputmode="numeric" data-f="traThang" value="${+t.traThang ? vnd(t.traThang) : ""}" placeholder="0"></td>
