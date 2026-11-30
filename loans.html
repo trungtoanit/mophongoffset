@@ -263,7 +263,7 @@
 
       renderPlan(k0);
       renderChart(k0);
-      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", "ACB Hải Âu", "Cá nhân ngoài", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
+      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", "ACB Hải Âu", "TECHCOM Hải Âu", "Cá nhân ngoài", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
     }
 
     // biểu đồ cột chồng: gốc (dưới) + lãi (trên) + phí — mỗi cột là 1 tháng, rê chuột xem số
