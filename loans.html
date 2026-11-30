@@ -248,7 +248,7 @@
         kpi("Sắp đến hạn / quá hạn", `${sap} / ${qua}`, "sắp đến hạn: còn ≤ 30 ngày", qua ? "bad" : sap ? "hot" : "");
 
       renderPlan(k0);
-      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
+      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
     }
 
     function renderPlan(k0) {
