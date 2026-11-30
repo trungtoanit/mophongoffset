@@ -61,6 +61,11 @@
     .plan td.now, .plan th.now { background: #fff7d6; }
     .plan td.tot { font-weight: 800; }
     .muted2 { color: #9ca3af; }
+    /* khoản đã tất toán: gạch ngang cả dòng */
+    tr.done td { color: #9ca3af; text-decoration: line-through; background: #f9fafb; }
+    tr.done td input, tr.done td select { color: #9ca3af; text-decoration: line-through; font-weight: 400 !important; }
+    tr.done td.rate { background: #f3f4f6; } tr.done td.sx2 { box-shadow: inset 4px 0 0 #9ca3af, 2px 0 0 #e5e7eb; }
+    tr.done td .st, tr.done td .xbtn { text-decoration: none; }
     /* màu theo lãi suất */
     tr.r1 td.sx2 { box-shadow: inset 4px 0 0 #16a34a, 2px 0 0 #e5e7eb; } tr.r1 td.rate { background: #dcfce7; } tr.r1 td.rate input { color: #166534; font-weight: 700; }
     tr.r2 td.sx2 { box-shadow: inset 4px 0 0 #2563eb, 2px 0 0 #e5e7eb; } tr.r2 td.rate { background: #dbeafe; } tr.r2 td.rate input { color: #1e40af; font-weight: 700; }
@@ -176,7 +181,7 @@
         const inp = (f, cls, extra = "") => `<input class="f ${cls}" data-f="${f}" value="${esc(l[f])}"${extra}>`;
         const mon = (f, ph = "") => `<input class="f m" data-f="${f}" inputmode="numeric" value="${money(l[f])}" placeholder="${ph}">`;
         const date = (f) => `<input class="f d" type="date" data-f="${f}" value="${esc(l[f])}">`;
-        const rc = rateCls(l.laiSuat);
+        const rc = rateCls(l.laiSuat) + (st === "Đã tất toán" ? " done" : "");
         return `<tr data-i="${i}" class="${rc}">
           <td class="sx muted2">${stt}</td>
           <td class="sx2 l">${inp("nganHang", "t s", ' list="nhList" placeholder="Tên ngân hàng"')}</td>
