@@ -431,7 +431,7 @@
     },
     {
       "id": "v1796014903753",
-      "nganHang": "A LONG",
+      "nganHang": "Cá nhân ngoài",
       "soHopDong": "",
       "hinhThuc": "Ngắn hạn",
       "hanMuc": 0,
@@ -451,12 +451,12 @@
       "taiCapVon": "",
       "mucDich": "",
       "phiKhac": 0,
-      "ghiChu": "",
+      "ghiChu": "A LONG",
       "capNhat": "2026-11"
     },
     {
       "id": "v1796014913304",
-      "nganHang": "Khôi",
+      "nganHang": "Cá nhân ngoài",
       "soHopDong": "",
       "hinhThuc": "Ngắn hạn",
       "hanMuc": 0,
@@ -476,7 +476,7 @@
       "taiCapVon": "",
       "mucDich": "",
       "phiKhac": 0,
-      "ghiChu": "",
+      "ghiChu": "Khôi",
       "capNhat": "2026-11"
     },
     {
