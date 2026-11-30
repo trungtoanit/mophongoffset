@@ -80,6 +80,7 @@
     .gtog { margin: 0; padding: 0 4px; background: none; color: #2563eb; font-size: 13px; cursor: pointer; }
     input.kyn { width: 46px; text-align: right; border-color: #d1d5db; }
     .kyback { margin: 0 0 0 2px; padding: 0 4px; background: none; color: #9ca3af; font-size: 12px; cursor: pointer; }
+    .lgtag { display: inline-block; padding: 1px 7px; border-radius: 9px; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; cursor: help; }
     .kyback:hover { color: #2563eb; }
     .hint { font-size: 12px; color: #6b7280; margin: 8px 0 0; line-height: 1.5; }
   </style>
@@ -162,6 +163,13 @@
     const RATE_LV = [[12, "r1", "≤ 12%"], [15, "r2", "12–15%"], [20, "r3", "15–20%"], [Infinity, "r4", "> 20%"]];
     const rateCls = (r) => { r = +r || 0; return r > 0 ? RATE_LV.find(([max]) => r <= max)[1] : ""; };
 
+    // khoản có lịch gốc riêng theo hợp đồng (gốc không đều) → hiện nhãn, rê chuột xem từng kỳ
+    function lgHtml(l) {
+      const lg = LOANS.lichGoc(l), ks = Object.keys(lg).sort(), k0 = LOANS.nowKey();
+      const tip = ks.map((k, i) => `Kỳ ${i + 1} · ${mmyy(k)}: ${fmt(lg[k])}${k === k0 ? "  ← tháng này" : ""}`).join("\n");
+      return `<span class="lgtag" title="${esc(tip)}">Theo lịch HĐ · ${ks.length} kỳ</span><div class="muted2" style="font-size:10px">${mmyy(ks[0])} → ${mmyy(ks[ks.length - 1])}</div>`;
+    }
+
     function kyHtml(l) {
       const ky = Math.max(1, Math.round(+l.kyTraGoc || 1));
       if (kyTuNhap.has(l.id) || ![1, 3, 6, 12].includes(ky))
@@ -195,7 +203,7 @@
           <td class="c">${fmt(m.lai)}</td>
           <td class="l gl">${date("ngayGiaiNgan")}</td><td class="l">${date("ngayDaoHan")}</td>
           <td class="c${con !== null && con <= 30 ? " b" : ""}">${con === null ? "—" : con}</td>
-          <td class="l"><select class="f" data-f="cachTraGoc"${l.hinhThuc === "Thấu chi" ? " disabled" : ""}><option value="deu"${l.cachTraGoc !== "cuoiky" ? " selected" : ""}>Chia đều</option><option value="cuoiky"${l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi" ? " selected" : ""}>Cuối kỳ</option></select>${l.cachTraGoc !== "cuoiky" && l.hinhThuc !== "Thấu chi" ? kyHtml(l) : ""}</td>
+          <td class="l">${LOANS.lichGoc(l) ? lgHtml(l) : `<select class="f" data-f="cachTraGoc"${l.hinhThuc === "Thấu chi" ? " disabled" : ""}><option value="deu"${l.cachTraGoc !== "cuoiky" ? " selected" : ""}>Chia đều</option><option value="cuoiky"${l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi" ? " selected" : ""}>Cuối kỳ</option></select>${l.cachTraGoc !== "cuoiky" && l.hinhThuc !== "Thấu chi" ? kyHtml(l) : ""}`}</td>
           <td class="l">${date("ngayTraGocTiep")}${!l.ngayTraGocTiep && gt ? `<div class="muted2" style="font-size:10px">≈ ${mmyy(gt.thang)}</div>` : ""}</td>
           <td>${mon("gocTraTiep", gt ? fmt(gt.goc) : "")}</td>
           <td class="c b">${fmt(m.tong)}</td>
