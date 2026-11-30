@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-30T00:00:00.000Z",
-  "updatedBy": "nhập từ danh sách khế ước Techcombank",
+  "updatedAt": "2026-11-30T05:01:44.968Z",
+  "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
     {
@@ -377,6 +377,31 @@
       "giaiNgan": 688944370,
       "gocDaTra": 688944370,
       "ghiChu": "TK 3412-ACB · đầu kỳ 688.944.370 · PS nợ (trả) 688.944.370 · PS có (vay) 0 · cuối kỳ 0"
+    },
+    {
+      "id": "v1796014903753",
+      "nganHang": "",
+      "soHopDong": "",
+      "hinhThuc": "Ngắn hạn",
+      "hanMuc": 0,
+      "giaiNgan": 0,
+      "gocDaTra": 0,
+      "laiSuat": 0,
+      "loaiLai": "Thả nổi",
+      "ngayDieuChinhLai": "",
+      "ngayGiaiNgan": "",
+      "ngayDaoHan": "",
+      "cachTraGoc": "deu",
+      "kyTraGoc": 1,
+      "ngayTraGocTiep": "",
+      "gocTraTiep": 0,
+      "taiSan": "",
+      "giaTriTaiSan": 0,
+      "taiCapVon": "",
+      "mucDich": "",
+      "phiKhac": 0,
+      "ghiChu": "",
+      "capNhat": "2026-11"
     }
   ]
 }
