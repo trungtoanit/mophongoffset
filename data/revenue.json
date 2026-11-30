@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T03:03:11.873Z",
+  "updatedAt": "2026-11-30T03:03:22.319Z",
   "updatedBy": "admin",
   "donVi": "tỷ đồng",
   "settings": {
@@ -125,6 +125,14 @@
     },
     {
       "id": "tc1796007790337",
+      "nganHang": "",
+      "dienGiai": "",
+      "traThang": null,
+      "tu": "2026-11",
+      "den": ""
+    },
+    {
+      "id": "tc1796007800784",
       "nganHang": "",
       "dienGiai": "",
       "traThang": null,
