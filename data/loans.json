@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T05:10:05.369Z",
+  "updatedAt": "2026-11-30T05:10:08.985Z",
   "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
@@ -355,7 +355,7 @@
     },
     {
       "hanMuc": 0,
-      "laiSuat": 0,
+      "laiSuat": 12,
       "loaiLai": "Thả nổi",
       "ngayDieuChinhLai": "",
       "ngayGiaiNgan": "",
