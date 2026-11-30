@@ -15,7 +15,11 @@ const LOANS = (() => {
   const traCuoiKy = (l) => l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi";
 
   // Danh sách tháng trả gốc (tăng dần), trong khoảng (tháng giải ngân, tháng đáo hạn]
+  // lịch gốc riêng theo hợp đồng: { "YYYY-MM": số tiền gốc } (gốc không đều giữa các kỳ)
+  const lichGoc = (l) => l.lichGoc && typeof l.lichGoc === "object" && Object.keys(l.lichGoc).length ? l.lichGoc : null;
+
   function gocDates(l) {
+    const lg = lichGoc(l); if (lg) return Object.keys(lg).filter(k => n(lg[k]) > 0).sort();
     const end = ym(l.ngayDaoHan);
     if (!end) {
       // chưa có ngày đáo hạn nhưng có số gốc cố định mỗi kỳ → trả dần đến hết dư nợ
@@ -42,17 +46,19 @@ const LOANS = (() => {
     const out = {}, rate = n(l.laiSuat) / 100 / 12, dates = gocDates(l);
     // lãi suất mới (nếu có) áp dụng từ tháng điều chỉnh lãi trở đi
     const kDC = n(l.laiSuatMoi) && ym(l.ngayDieuChinhLai), rateAt = (k) => kDC && k >= kDC ? n(l.laiSuatMoi) / 100 / 12 : rate;
-    const anchor = ym(l.capNhat) || nowKey(), start = ym(l.ngayGiaiNgan), end = ym(l.ngayDaoHan);
+    const lg = lichGoc(l);
+    const anchor = ym(l.capNhat) || nowKey(), start = ym(l.ngayGiaiNgan), end = ym(l.ngayDaoHan) || (lg ? dates[dates.length - 1] : "");
     const bal0 = duNo(l), future = dates.filter(d => d >= anchor);
     const gocKy = n(l.gocTraTiep) || (future.length ? bal0 / future.length : 0);
-    const from = start ? addM(start, 1) : anchor, to = end || addM(anchor, 120);
+    const gocOf = (k) => lg ? n(lg[k]) : gocKy;
+    const from = start ? addM(start, 1) : lg && dates[0] < anchor ? dates[0] : anchor, to = end || addM(anchor, 120);
     // dư nợ đầu tháng mốc; tính ngược cho các tháng trước mốc
     let bal = bal0;
     const past = dates.filter(d => d < anchor && (!start || d > start)).reverse();
     const balAt = {};  // dư nợ đầu tháng, trước khi trả gốc tháng đó
     let b = bal0;
     for (let k = addM(anchor, -1); k >= from; k = addM(k, -1)) {
-      if (past.includes(k)) b = Math.min(n(l.giaiNgan) || Infinity, b + gocKy);
+      if (past.includes(k)) b = Math.min(n(l.giaiNgan) || Infinity, b + gocOf(k));
       balAt[k] = b;
     }
     for (let k = from; k <= to; k = addM(k, 1)) {
@@ -60,7 +66,7 @@ const LOANS = (() => {
       if (db <= 0 && k >= anchor) break;
       const lai = db * rateAt(k);
       let goc = 0;
-      if (dates.includes(k)) goc = k >= anchor ? (k === end ? bal : Math.min(bal, gocKy)) : Math.min(db, gocKy);
+      if (dates.includes(k)) goc = k >= anchor ? (k === end ? bal : Math.min(bal, gocOf(k))) : Math.min(db, gocOf(k));
       if (k >= anchor) bal = Math.max(0, bal - goc);
       out[k] = { goc, lai, phi: 0, duNoDau: db };
     }
@@ -90,5 +96,5 @@ const LOANS = (() => {
     return k ? { thang: k, goc: s[k].goc } : null;
   }
 
-  return { FILE, schedule, month, duNo, hanMucCon, soNgayConLai, tinhTrang, gocTiep, gocDates, nowKey, addM, ym };
+  return { FILE, lichGoc, schedule, month, duNo, hanMucCon, soNgayConLai, tinhTrang, gocTiep, gocDates, nowKey, addM, ym };
 })();
