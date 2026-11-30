@@ -245,7 +245,7 @@
           </div>
           <div class="gh" id="connectedBox" hidden>GitHub: đã kết nối · <button type="button" class="link" id="disconnect">Ngắt</button></div>
           <div class="gh"><button type="button" class="link" id="reset">Khôi phục mặc định</button></div>
-          <div class="help">Số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên). Số máy in = ⌈số ca ÷ 2⌉ + 1 máy dự phòng (1 máy chạy tối đa 2 ca). Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng (xoá ô để về mặc định), số máy tự tính lại. Đơn vị: 10,2 tỷ; dưới 1 tỷ ghi theo triệu (800tr).</div>
+          <div class="help">Số ca in mặc định = doanh thu ÷ DT 1 ca (làm tròn lên). Số máy in = ⌈số ca ÷ 2⌉ + 1 máy dự phòng (1 máy chạy tối đa 2 ca). Bấm ⚙ để đổi cài đặt. Lương In mặc định = % doanh thu; tháng nào sửa số ca in (ô xanh) thì lương In = số ca × <span id="nInCa">70</span> triệu. Các khâu lương khác tính theo % doanh thu. Số ca in sửa trực tiếp trong bảng (xoá ô để về mặc định), số máy tự tính lại. Đơn vị: 10,25 tỷ; dưới 1 tỷ ghi theo triệu (800tr).</div>
         </div>
       </div>
       <span class="dot" id="dot"></span><span id="status" class="stat">Đang tải dữ liệu…</span>
@@ -301,11 +301,11 @@
   <script>
     document.getElementById("user").textContent = currentUser();
     const $ = (id) => document.getElementById(id);
-    // dưới 1 tỷ: giữ tới triệu (0.14 → 140tr); từ 1 tỷ: 1 chữ số thập phân
+    // dưới 1 tỷ: giữ tới triệu (0.14 → 140tr); từ 1 tỷ: 2 chữ số thập phân
     const r1 = (n) => Math.abs(n) < 1 ? Math.round(n * 1000) / 1000 : Math.round(n * 10) / 10;
     const fmt = (n) => {
       if (Math.abs(n) < 0.9995) { const tr = Math.round(n * 1000); return tr === 0 ? "0" : `${tr}tr`; }
-      return n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " tỷ";
+      return n.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " tỷ";
     };
     const DEFAULTS = { start: "2026-11", from: 8, to: 40, step: 1, dtca: 3, dtflexo: 10, pclF: 20, nvl: 65, matbang: 0.8, vanchuyen: 3, dien: 1.2, hoahong: 1, taichinh: 1.2, giamay: 5, tratruoc: 0, thanggop: 12, pIn: 2, lInCa: 70, pCanMang: 0.3, pPhu: 0.1, pBoi: 1, pBe: 2, pThanhPham: 2 };
     const LUONG = [["pIn", "in"], ["pCanMang", "canMang"], ["pPhu", "phuBong"], ["pBoi", "boi"], ["pBe", "be"], ["pThanhPham", "thanhPham"]];
@@ -573,7 +573,7 @@
     }
 
     // dòng tổng: bỏ chữ "tỷ" cho gọn (đơn vị ghi ở nhãn), dưới 1 tỷ vẫn ghi "tr"
-    const fmtT = (n) => Math.abs(n) < 0.9995 ? fmt(n) : n.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmtT = (n) => Math.abs(n) < 0.9995 ? fmt(n) : n.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     function renderFoot() {
       const s = { dt: 0, nvlF: 0, ttr: 0, dtien: 0, clf: 0, tcl: 0, ttcl: 0, dtf: 0, tdt: 0, ca: 0, nvl: 0, cl: 0, mb: 0, vc: 0, dien: 0, hh: 0, cp: 0, con: 0, tl: 0, tc: 0, ql: 0, gm: 0 }, sl = Object.fromEntries(LUONG.map(([, k]) => [k, 0]));
       rows.forEach(r => { s.nvlF += r.nvlF; s.dtien += r.dongTien; s.clf += r.chenhLechF; s.tcl += r.tongChenhLech; s.ttcl += r.thucTeCL; s.dtf += r.doanhThuF; s.tdt += r.tongDoanhThu; LUONG.forEach(([, k]) => sl[k] += r.luong[k]); s.tl += r.tongLuong; s.ttr += r.thucTra; s.tc += r.taiChinh; s.gm += r.gopMay; s.cl += r.chenhLech; s.dt += r.doanhThu; s.ca += r.soCaIn; s.nvl += r.nvl; s.mb += r.matBang; s.vc += r.vanChuyen; s.dien += r.tienDien; s.hh += r.hoaHong; s.cp += r.tongChiPhi; s.con += r.conLai; });
