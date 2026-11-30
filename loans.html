@@ -89,9 +89,32 @@
     .chartbox { position: relative; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px; }
     #chart svg { display: block; } #chart .gl { stroke: #eef0f3; } #chart .gl.base { stroke: #9ca3af; }
     #chart .ax { font-size: 11px; fill: #6b7280; } #chart .ax.now { fill: #0b0b0b; font-weight: 700; } #chart .pk { font-size: 11px; font-weight: 700; fill: #0b0b0b; }
-    #chart .hit { fill: transparent; } #chart g.bar.on .hit { fill: rgba(37, 99, 235, .06); } #chart g.bar { cursor: default; }
+    #chart .hit { fill: transparent; } #chart g.cbar.on .hit { fill: rgba(37, 99, 235, .06); } #chart g.cbar { cursor: default; }
     .ctip { position: absolute; z-index: 5; min-width: 170px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px 10px; font-size: 12px; pointer-events: none; }
     .ctip div { display: flex; align-items: center; gap: 4px; margin-top: 3px; } .ctip span { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; } .ctip .tt { border-top: 1px solid #eef0f3; padding-top: 3px; font-weight: 700; }
+    .pdfbtn { padding: 5px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #111827; font-size: 12px; cursor: pointer; }
+    .pdfbtn:hover { background: #f3f4f6; }
+    .ptitle { display: none; }
+    @page { size: A3 landscape; margin: 8mm; }
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .topbar, .bar, .ctip, .xbtn, .gtog, .kyback, .hz { display: none !important; }
+      .content { padding: 0; margin: 0; }
+      .ptitle { display: block; margin: 0 0 8px; font-size: 16px; }
+      .ptitle small { font-weight: 400; color: #6b7280; font-size: 11px; margin-left: 8px; }
+      .wrap { max-height: none !important; overflow: visible !important; border: 0; }
+      .wrap table { zoom: var(--pz, 1); }
+      th, td, thead th, tfoot td, td.sx, td.sx2, th.sx, th.sx2 { position: static !important; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      .chhead, .chartbox, .plan { break-inside: avoid; } h2, .chhead { break-after: avoid; }
+      input.f, select.f { border-color: transparent !important; background: transparent !important; -webkit-appearance: none; appearance: none; padding-right: 2px; }
+      input::placeholder { color: transparent !important; }
+      input.f.trong { color: transparent !important; }
+      input[type=date]::-webkit-calendar-picker-indicator { display: none; }
+      a, .link { color: inherit !important; text-decoration: none !important; }
+    }
     .hint { font-size: 12px; color: #6b7280; margin: 8px 0 0; line-height: 1.5; }
   </style>
 </head>
@@ -101,9 +124,11 @@
     <span>Xin chào, <b id="user"></b> · <button class="link" onclick="logout()">Đăng xuất</button></span>
   </header>
   <main class="content">
+    <h1 class="ptitle" id="ptitle"></h1>
     <div class="bar">
       <h1 class="ttl">Quản lý khoản vay</h1>
       <span class="dot" id="dot"></span><span class="stat" id="status">Đang tải…</span>
+      <button type="button" class="pdfbtn" id="pdfBtn" title="Xuất trang khoản vay ra PDF (chọn Lưu dưới dạng PDF)">⬇ Xuất PDF</button>
       <button type="button" id="add">＋ Thêm khoản vay</button>
       <div class="conn" id="connectBox" hidden>
         <input type="password" id="token" placeholder="GitHub token để lưu" autocomplete="off">
@@ -271,7 +296,7 @@
       const N = +$("horizon").value || 24, months = Array.from({ length: N }, (_, i) => LOANS.addM(k0, i));
       const d = months.map(k => { const t = { k, goc: 0, lai: 0, phi: 0 }; loans.forEach(l => { const m = LOANS.month(l, k); t.goc += m.goc; t.lai += m.lai; t.phi += m.phi; }); t.tong = t.goc + t.lai + t.phi; return t; });
       const coPhi = d.some(x => x.phi > 0); $("lgPhi").hidden = !coPhi;
-      const W = Math.max(640, $("chart").clientWidth || 900), H = 260, L = 56, R = 12, T = 18, B = 34, pw = W - L - R, ph = H - T - B;
+      const W = window.__dangIn ? PRINT_W - 18 : Math.max(640, $("chart").clientWidth || 900), H = 260, L = 56, R = 12, T = 18, B = 34, pw = W - L - R, ph = H - T - B;
       const max = Math.max(1, ...d.map(x => x.tong));
       const step = [1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10, 2e10].find(s => max / s <= 5) || 5e10, top = Math.ceil(max / step) * step;
       const y = (v) => T + ph - v / top * ph, slot = pw / N, bw = Math.max(6, Math.min(36, slot * 0.62));
@@ -280,7 +305,7 @@
       const iMax = d.reduce((a, x, i) => x.tong > d[a].tong ? i : a, 0);
       const bars = d.map((x, i) => {
         const cx = L + slot * i + slot / 2, x0 = cx - bw / 2; let acc = 0, segs = "";
-        const parts = [["goc", "var(--c-goc)"], ["lai", "var(--c-lai)"], ["phi", "var(--c-phi)"]].filter(([f]) => x[f] > 0);
+        const parts = [["goc", "#2a78d6"], ["lai", "#eb6834"], ["phi", "#1baf7a"]].filter(([f]) => x[f] > 0);
         parts.forEach(([f, c], j) => {
           const y1 = y(acc + x[f]), y0 = y(acc); acc += x[f];
           const last = j === parts.length - 1, hgt = Math.max(0, y0 - y1 - (j ? 2 : 0));  // khe 2px giữa các phần
@@ -288,11 +313,11 @@
         });
         const lbl = (i % Math.ceil(N / 12) === 0) ? `<text x="${cx}" y="${H - B + 16}" class="ax${i ? "" : " now"}" text-anchor="middle">${mmyy(x.k).replace("/20", "/")}</text>` : "";
         const peak = i === iMax && x.tong > 0 ? `<text x="${cx}" y="${y(x.tong) - 5}" class="pk" text-anchor="middle">${short(x.tong)}</text>` : "";
-        return `<g class="bar" data-i="${i}">${segs}<rect x="${L + slot * i}" y="${T}" width="${slot}" height="${ph}" class="hit"/></g>${lbl}${peak}`;
+        return `<g class="cbar" data-i="${i}">${segs}<rect x="${L + slot * i}" y="${T}" width="${slot}" height="${ph}" class="hit"/></g>${lbl}${peak}`;
       }).join("");
       $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Gốc và lãi phải trả ${N} tháng tới">${g}${bars}</svg>`;
       const tip = $("ctip");
-      $("chart").querySelectorAll("g.bar").forEach(el => {
+      $("chart").querySelectorAll("g.cbar").forEach(el => {
         el.addEventListener("mouseenter", () => {
           const x = d[+el.dataset.i]; el.classList.add("on");
           tip.innerHTML = `<b>Tháng ${mmyy(x.k)}</b><div><i style="background:var(--c-goc)"></i>Gốc <span>${fmt(x.goc)}</span></div><div><i style="background:var(--c-lai)"></i>Lãi <span>${fmt(x.lai)}</span></div>${x.phi ? `<div><i style="background:var(--c-phi)"></i>Phí <span>${fmt(x.phi)}</span></div>` : ""}<div class="tt">Tổng <span>${fmt(x.tong)}</span></div>`;
@@ -304,6 +329,20 @@
         el.addEventListener("mouseleave", () => { el.classList.remove("on"); tip.hidden = true; });
       });
     }
+    // Xuất PDF: khổ A3 ngang, mở hết các nhóm, thu nhỏ bảng cho vừa trang
+    const PRINT_W = 1525;  // px ≈ 420mm − 2×8mm lề
+    let oldTitle = document.title, dongTruocIn = null;
+    addEventListener("beforeprint", () => {
+      dongTruocIn = new Set(collapsed); collapsed.clear(); window.__dangIn = true; render();
+      document.querySelectorAll("#rows input.f").forEach(el => el.classList.toggle("trong", !el.value));
+      const t = document.querySelector(".wrap table"); t.style.width = "max-content"; const w = t.scrollWidth; t.style.width = "";
+      document.querySelector(".wrap").style.setProperty("--pz", Math.min(1, PRINT_W / w).toFixed(3));
+      const d = new Date(), p2 = n => String(n).padStart(2, "0");
+      $("ptitle").innerHTML = `Quản lý khoản vay <small>Xuất ngày ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}</small>`;
+      oldTitle = document.title; document.title = `Khoan-vay-${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    });
+    addEventListener("afterprint", () => { document.title = oldTitle; window.__dangIn = false; if (dongTruocIn) { dongTruocIn.forEach(k => collapsed.add(k)); dongTruocIn = null; render(); } });
+    $("pdfBtn").addEventListener("click", () => window.print());
     $("horizon").addEventListener("change", () => renderChart(LOANS.nowKey()));
     addEventListener("resize", () => { clearTimeout(window.__rc); window.__rc = setTimeout(() => renderChart(LOANS.nowKey()), 150); });
 
