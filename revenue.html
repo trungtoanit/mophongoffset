@@ -157,6 +157,9 @@
     .tcdetail th { color: #6b7280; font-weight: 600; background: #f9fafb; position: sticky; top: 0; }
     .tcdetail .l { text-align: left; }
     .tcdetail td.hd { font-size: 11px; }
+    .tcdetail tr.tcg { cursor: pointer; } .tcdetail tr.tcg td { background: #eef4ff; } .tcdetail tr.tcg:hover td { background: #e0eaff; }
+    .tcdetail .tog { display: inline-block; width: 10px; color: #2563eb; }
+    .tcdetail tr.sub td { background: #fafbff; font-size: 11px; } .tcdetail .ind { color: #9ca3af; margin-left: 8px; }
     .tcdetail tr.khac td { background: #fffbeb; }
     .tcdetail tfoot td { font-weight: 800; border-top: 2px solid #e5e7eb; border-bottom: 0; }
     .tcdetail .note { margin-top: 6px; font-size: 11px; }
@@ -796,12 +799,19 @@
       const dash = (v) => v > 0 ? fmt(v) : "—";
       const sum = (f) => r.vayItems.reduce((a, v) => a + v[f], 0);
       const khac = r.tcItems.reduce((a, t) => a + (+t.traThang || 0), 0);
+      // nhóm theo ngân hàng (giữ thứ tự xuất hiện), nhóm nhiều khoản thu gọn — bấm để mở
+      const gmap = new Map();
+      r.vayItems.forEach(v => { const k = (v.ten || "").trim().toUpperCase(); if (!gmap.has(k)) gmap.set(k, { ten: v.ten, items: [] }); gmap.get(k).items.push(v); });
+      const groups = [...gmap.values()], gs = (g, f) => g.items.reduce((a, v) => a + (v[f] || 0), 0);
+      const pct = (x) => `${String(x).replace(".", ",")}%`;
+      const lsRange = (items) => { const ls = items.map(v => v.ls).filter(Boolean); if (!ls.length) return "—"; const lo = Math.min(...ls), hi = Math.max(...ls); return lo === hi ? pct(lo) : `${pct(lo)}–${pct(hi)}`; };
+      const itemRow = (v, cls) => `<tr class="${cls}"${cls ? " hidden" : ""}><td class="l">${cls ? '<span class="ind">└</span> ' : ""}${esc(v.ten)}</td><td class="l muted2 hd">${esc(v.hd)}</td><td>${dash(v.duNoDau)}</td><td>${v.ls ? pct(v.ls) : "—"}</td><td>${dash(v.goc)}</td><td>${dash(v.lai)}</td>${coPhi ? `<td>${dash(v.phi)}</td>` : ""}<td class="b">${fmt(v.tong)}</td></tr>`;
       const pop = document.createElement("div"); pop.className = "buypop gopdetail tcdetail";
       pop.innerHTML = `<div class="t">Tài chính tháng ${mmyyyy(r.thang)} · ${fmt(r.taiChinh)}</div>
         ${r.vayItems.length || r.tcItems.length ? `<table>
           <thead><tr><th class="l">Khoản</th><th class="l">Số HĐ</th><th title="Dư nợ đầu tháng">Dư nợ</th><th>LS/năm</th><th>Gốc</th><th>Lãi</th>${coPhi ? "<th>Phí</th>" : ""}<th>Tổng</th></tr></thead>
           <tbody>
-            ${r.vayItems.map(v => `<tr><td class="l">${esc(v.ten)}</td><td class="l muted2 hd">${esc(v.hd)}</td><td>${dash(v.duNoDau)}</td><td>${v.ls ? `${String(v.ls).replace(".", ",")}%` : "—"}</td><td>${dash(v.goc)}</td><td>${dash(v.lai)}</td>${coPhi ? `<td>${dash(v.phi)}</td>` : ""}<td class="b">${fmt(v.tong)}</td></tr>`).join("")}
+            ${groups.map((g, gi) => g.items.length === 1 ? itemRow(g.items[0], "") : `<tr class="tcg" data-g="${gi}"><td class="l"><span class="tog">▸</span> <b>${esc(g.ten)}</b> <span class="muted2">· ${g.items.length} khoản</span></td><td class="l muted2 hd">bấm để xem từng khoản</td><td>${dash(gs(g, "duNoDau"))}</td><td>${lsRange(g.items)}</td><td>${dash(gs(g, "goc"))}</td><td>${dash(gs(g, "lai"))}</td>${coPhi ? `<td>${dash(gs(g, "phi"))}</td>` : ""}<td class="b">${fmt(gs(g, "tong"))}</td></tr>` + g.items.map(v => itemRow(v, `sub g${gi}`)).join("")).join("")}
             ${r.tcItems.map(t => `<tr class="khac"><td class="l">${esc(t.nganHang || "Khoản khác")}</td><td class="l muted2" colspan="${coPhi ? 6 : 5}">nhập tay${t.dienGiai ? ` · ${esc(t.dienGiai)}` : ""}</td><td class="b">${fmt(+t.traThang || 0)}</td></tr>`).join("")}
           </tbody>
           <tfoot><tr><td class="l" colspan="4">Cộng</td><td>${dash(sum("goc"))}</td><td>${dash(sum("lai"))}</td>${coPhi ? `<td>${dash(sum("phi"))}</td>` : ""}<td>${fmt(r.taiChinh)}</td></tr></tfoot>
@@ -811,6 +821,10 @@
         <div class="acts"><button type="button" class="link" id="tcManage">Quản lý tài chính…</button>${loanList.length ? '<a class="link" href="loans.html">Danh sách khoản vay →</a>' : ""}</div>`;
       document.body.appendChild(pop);
       pop.querySelector("#tcManage").addEventListener("click", () => openTC(r.thang));
+      pop.querySelectorAll("tr.tcg").forEach(tr => tr.addEventListener("click", () => {
+        const open = tr.classList.toggle("open"); tr.querySelector(".tog").textContent = open ? "▾" : "▸";
+        pop.querySelectorAll(`tr.g${tr.dataset.g}`).forEach(x => x.hidden = !open);
+      }));
       const b = btn.getBoundingClientRect();
       pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, b.right - pop.offsetWidth)) + "px";
       pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
