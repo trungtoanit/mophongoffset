@@ -13,6 +13,8 @@ const LOANS = (() => {
   const duNo = (l) => Math.max(0, n(l.giaiNgan) - n(l.gocDaTra));
   const hanMucCon = (l) => n(l.hanMuc) ? Math.max(0, n(l.hanMuc) - duNo(l)) : 0;
   const traCuoiKy = (l) => l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi";
+  // đáo hạn lại: đến hạn thì vay lại khoản mới cùng số tiền → không phát sinh tiền gốc phải trả (0đ), lãi vẫn tính tiếp
+  const daoHanLai = (l) => l.cachTraGoc === "daohan" && l.hinhThuc !== "Thấu chi";
 
   // Danh sách tháng trả gốc (tăng dần), trong khoảng (tháng giải ngân, tháng đáo hạn]
   // lịch gốc riêng theo hợp đồng: { "YYYY-MM": số tiền gốc } (gốc không đều giữa các kỳ)
@@ -20,6 +22,7 @@ const LOANS = (() => {
 
   function gocDates(l) {
     const lg = lichGoc(l); if (lg) return Object.keys(lg).filter(k => n(lg[k]) > 0).sort();
+    if (daoHanLai(l)) return [];
     const end = ym(l.ngayDaoHan);
     if (!end) {
       // chưa có ngày đáo hạn nhưng có số gốc cố định mỗi kỳ → trả dần đến hết dư nợ
@@ -51,7 +54,7 @@ const LOANS = (() => {
     const bal0 = duNo(l), future = dates.filter(d => d >= anchor);
     const gocKy = n(l.gocTraTiep) || (future.length ? bal0 / future.length : 0);
     const gocOf = (k) => lg ? n(lg[k]) : gocKy;
-    const from = start ? addM(start, 1) : lg && dates[0] < anchor ? dates[0] : anchor, to = end || addM(anchor, 120);
+    const from = start ? addM(start, 1) : lg && dates[0] < anchor ? dates[0] : anchor, to = (daoHanLai(l) ? "" : end) || addM(anchor, 120);
     // dư nợ đầu tháng mốc; tính ngược cho các tháng trước mốc
     let bal = bal0;
     const past = dates.filter(d => d < anchor && (!start || d > start)).reverse();
@@ -85,7 +88,7 @@ const LOANS = (() => {
     if (l.giaiNgan && duNo(l) === 0) return "Đã tất toán";
     const d = soNgayConLai(l);
     if (d === null) return "Bình thường";
-    if (d < 0) return "Quá hạn";
+    if (d < 0) return daoHanLai(l) ? "Bình thường" : "Quá hạn";
     if (d <= SAP_DEN_HAN) return "Sắp đến hạn";
     return "Bình thường";
   }
@@ -96,5 +99,5 @@ const LOANS = (() => {
     return k ? { thang: k, goc: s[k].goc } : null;
   }
 
-  return { FILE, lichGoc, schedule, month, duNo, hanMucCon, soNgayConLai, tinhTrang, gocTiep, gocDates, nowKey, addM, ym };
+  return { FILE, lichGoc, daoHanLai, schedule, month, duNo, hanMucCon, soNgayConLai, tinhTrang, gocTiep, gocDates, nowKey, addM, ym };
 })();
