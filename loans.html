@@ -203,7 +203,7 @@
           <td class="c">${fmt(m.lai)}</td>
           <td class="l gl">${date("ngayGiaiNgan")}</td><td class="l">${date("ngayDaoHan")}</td>
           <td class="c${con !== null && con <= 30 ? " b" : ""}">${con === null ? "—" : con}</td>
-          <td class="l">${LOANS.lichGoc(l) ? lgHtml(l) : `<select class="f" data-f="cachTraGoc"${l.hinhThuc === "Thấu chi" ? " disabled" : ""}><option value="deu"${l.cachTraGoc !== "cuoiky" ? " selected" : ""}>Chia đều</option><option value="cuoiky"${l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi" ? " selected" : ""}>Cuối kỳ</option></select>${l.cachTraGoc !== "cuoiky" && l.hinhThuc !== "Thấu chi" ? kyHtml(l) : ""}`}</td>
+          <td class="l">${LOANS.lichGoc(l) ? lgHtml(l) : `<select class="f" data-f="cachTraGoc"${l.hinhThuc === "Thấu chi" ? " disabled" : ""}><option value="deu"${l.cachTraGoc !== "cuoiky" && l.cachTraGoc !== "daohan" ? " selected" : ""}>Chia đều</option><option value="cuoiky"${l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi" ? " selected" : ""}>Cuối kỳ</option><option value="daohan"${l.cachTraGoc === "daohan" && l.hinhThuc !== "Thấu chi" ? " selected" : ""} title="Đến hạn vay lại cùng số tiền → gốc phải trả 0đ, lãi vẫn tính">Đáo hạn lại (gốc 0đ)</option></select>${l.cachTraGoc !== "cuoiky" && l.cachTraGoc !== "daohan" && l.hinhThuc !== "Thấu chi" ? kyHtml(l) : ""}`}</td>
           <td class="l">${date("ngayTraGocTiep")}${!l.ngayTraGocTiep && gt ? `<div class="muted2" style="font-size:10px">≈ ${mmyy(gt.thang)}</div>` : ""}</td>
           <td>${mon("gocTraTiep", gt ? fmt(gt.goc) : "")}</td>
           <td class="c b">${fmt(m.tong)}</td>
@@ -270,12 +270,32 @@
       setStatus("Đang chờ lưu…", "busy"); waiting = true;
       clearTimeout(timer); timer = setTimeout(save, 1200);
     }
+    // bản chụp các khoản lúc tải / lưu gần nhất → biết khoản nào do mình sửa
+    let base = {};
+    const snap = () => { base = Object.fromEntries(loans.map(l => [l.id, JSON.stringify(l)])); };
+    function mergeLoans(remote) {
+      const rmap = new Map(remote.map(r => [r.id, r])), seen = new Set(), out = [];
+      for (const l of loans) {
+        seen.add(l.id);
+        const r = rmap.get(l.id), mine = !(l.id in base) || JSON.stringify(l) !== base[l.id];
+        if (r) out.push(mine ? l : r);          // mình sửa → lấy của mình; không sửa → lấy bản mới nhất
+        else if (mine) out.push(l);             // khoản mới thêm (hoặc nơi khác xoá nhưng mình vừa sửa)
+      }
+      for (const r of remote) if (!seen.has(r.id) && (!(r.id in base) || JSON.stringify(r) !== base[r.id])) out.push(r);  // nơi khác thêm / sửa khoản mình đã xoá
+      return out;
+    }
     async function save() {
       if (saving) { pending = true; return; }
       saving = true; waiting = false; setStatus("Đang lưu lên GitHub…", "busy");
       try {
+        // gộp với bản mới nhất trên GitHub: chỉ ghi các khoản mình đã sửa, không xoá thay đổi của người/máy khác
+        const remote = await GH.load(FILE), before = JSON.stringify(loans);
+        if (remote?.loans) loans = mergeLoans(remote.loans);
         await GH.save(FILE, { updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "VND", loans }, `Cập nhật khoản vay (${currentUser()})`);
-        setStatus(`Đã lưu vào ${FILE} lúc ${new Date().toLocaleTimeString("vi-VN")}`, "ok");
+        snap();
+        const doi = JSON.stringify(loans) !== before;
+        if (doi && !["INPUT", "SELECT"].includes(document.activeElement?.tagName)) render();
+        setStatus(`Đã lưu vào ${FILE} lúc ${new Date().toLocaleTimeString("vi-VN")}${doi ? " · đã gộp thay đổi mới từ nơi khác" : ""}`, "ok");
       } catch (e) { setStatus(`Lưu thất bại: ${e.message}`, "err"); }
       finally { saving = false; if (pending) { pending = false; save(); } }
     }
@@ -326,6 +346,8 @@
       showConnect();
       const data = await GH.load(FILE);
       loans = data?.loans || [];
+      loans.forEach((l, i) => { if (!l.id) l.id = "v" + Date.now() + "-" + i; });
+      snap();
       render();
       setStatus(data?.updatedAt ? `Đã tải · cập nhật lần cuối ${new Date(data.updatedAt).toLocaleString("vi-VN")}${data.updatedBy ? " bởi " + data.updatedBy : ""}` : "Chưa có dữ liệu khoản vay", data ? "ok" : "");
     })();
