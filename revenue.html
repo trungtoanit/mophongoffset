@@ -151,6 +151,16 @@
     .cldetail tr.res.am td { background: #fef2f2; color: #dc2626; }
     .cldetail tr.after td { color: #6b7280; }
     .tcbtn { font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted #9ca3af; }
+    .tcdetail { width: auto; max-width: min(760px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; }
+    .tcdetail table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .tcdetail th, .tcdetail td { padding: 4px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid #f3f4f6; }
+    .tcdetail th { color: #6b7280; font-weight: 600; background: #f9fafb; position: sticky; top: 0; }
+    .tcdetail .l { text-align: left; }
+    .tcdetail td.hd { font-size: 11px; }
+    .tcdetail tr.khac td { background: #fffbeb; }
+    .tcdetail tfoot td { font-weight: 800; border-top: 2px solid #e5e7eb; border-bottom: 0; }
+    .tcdetail .note { margin-top: 6px; font-size: 11px; }
+    .tcdetail .acts { display: flex; justify-content: space-between; margin-top: 8px; }
     .tcdlg .cfg.nh { width: 150px; text-align: left; }
     .tcdlg .cfg.note { width: 220px; }
     .tcdlg tbody tr.on td { background: #eef4ff; }
@@ -250,7 +260,7 @@
             <th rowspan="2" class="grp">Mặt bằng</th>
             <th colspan="8" class="grp">Lương công nhân</th>
             <th rowspan="2" class="grp" id="hVC" title="Vận chuyển">VC</th><th rowspan="2" id="hDien" title="Tiền điện = % × Tổng doanh thu">Điện</th><th rowspan="2" id="hHH" title="Hoa hồng = % × Tổng doanh thu">Hoa hồng</th>
-            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2" title="Tổng doanh thu (Offset + Flexo) − Tổng chi phí. Bấm số để xem bảng kê">Còn lại</th><th rowspan="2" class="grp" title="Bấm để quản lý danh sách tài chính"><button type="button" class="link hgop" id="openTC">Tài chính ▾</button></th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th><th rowspan="2" class="grp" title="Còn lại − Tài chính − Góp máy">Dòng tiền</th>
+            <th rowspan="2" class="grp">Tổng chi phí</th><th rowspan="2" title="Tổng doanh thu (Offset + Flexo) − Tổng chi phí. Bấm số để xem bảng kê">Còn lại</th><th rowspan="2" class="grp" title="Bấm để quản lý danh sách tài chính"><button type="button" class="link hgop" id="openTC">Tài chính ▾</button></th><th rowspan="2" title="Bấm để xem lịch sử mua máy, cấu hình trả trước / trả chậm"><button type="button" class="link hgop" id="openBuy">Góp máy ▾</button></th><th rowspan="2" class="grp" title="Lợi nhuận = Còn lại − Tài chính − Góp máy">LN</th><th rowspan="2" class="grp" title="Tổng số tiền mua máy còn phải góp sau khi đã trả tháng này">Còn phải góp</th>
           </tr>
           <tr><th class="grp" id="hIn">In</th><th id="hCanMang" title="Cán màng">CM</th><th id="hPhu">Phủ bóng</th><th id="hBoi">Bồi</th><th id="hBe">Bế</th><th id="hThanhPham">Thành phẩm</th><th>Cộng lương</th><th title="Lương thực trả tháng đó; để 0 thì dùng Cộng lương. Bấm ô để nhập">Thực trả</th></tr>
         </thead>
@@ -365,8 +375,8 @@
         // tài chính = tổng các khoản đang trả trong tháng
         r.tcItems = taiChinhList.filter(t => !tcThayBangVay(t) && (!t.tu || key >= t.tu) && (!t.den || key <= t.den) && +t.traThang > 0);
         // khoản vay (trang Khoản vay): gốc + lãi + phí phải trả trong tháng, đổi VND → tỷ
-        r.vayItems = loanList.map((l, i) => ({ ten: l.nganHang || `Khoản vay ${i + 1}`, hd: l.soHopDong || "", ...LOANS.month(l, key) })).filter(v => v.tong > 0)
-          .map(v => ({ ...v, goc: v.goc / 1e9, lai: v.lai / 1e9, phi: v.phi / 1e9, tong: v.tong / 1e9 }));
+        r.vayItems = loanList.map((l, i) => ({ ten: l.nganHang || `Khoản vay ${i + 1}`, hd: l.soHopDong || "", ls: +l.laiSuat || 0, ...LOANS.month(l, key) })).filter(v => v.tong > 0)
+          .map(v => ({ ...v, goc: v.goc / 1e9, lai: v.lai / 1e9, phi: v.phi / 1e9, tong: v.tong / 1e9, duNoDau: v.duNoDau / 1e9 }));
         r.taiChinhVay = r.vayItems.reduce((a, v) => a + v.tong, 0);
         r.taiChinh = r.tcItems.reduce((a, t) => a + (+t.traThang || 0), 0) + r.taiChinhVay;
         r.gopMay = 0; r.conNoMay = 0; r.muaThang = []; r.gopItems = [];
@@ -436,7 +446,7 @@
           <td class="cacell"><span class="castep${r.caDaSua ? " edited" : ""}" data-k="${r.thang}" title="${r.caDaSua ? "Đã sửa — " : ""}Số máy = ⌈số ca ÷ 2⌉ + 1 dự phòng"><button type="button" class="cab" data-d="-1" title="Bớt 1 ca">−</button><b class="caval">${r.soCaIn}</b><button type="button" class="cab" data-d="1" title="Thêm 1 ca">+</button>${r.caDaSua ? '<button type="button" class="cab rs" data-d="0" title="Về mặc định theo doanh thu">↺</button>' : ""}</span>${r.caTrong ? `<span class="free" title="${r.mayChay} máy chạy có ${r.mayChay * 2} ca, đang dùng ${r.soCaIn} → còn trống ${r.caTrong} ca">!${r.caTrong}</span>` : ""}</td>
           <td class="grp">${fmt(r.nvl)}</td><td>${fmt(r.nvlF)}</td><td class="b">${fmt(r.chenhLech)}</td><td class="b">${fmt(r.chenhLechF)}</td><td class="b tdt${r.thucTeCL > 0 ? " muted2" : ""}"${r.thucTeCL > 0 ? ' style="text-decoration:line-through"' : ""}>${fmt(r.tongChenhLech)}</td><td><button type="button" class="link tclcell${r.thucTeCL > 0 ? " edited" : ""}" data-k="${r.thang}" title="Bấm để nhập chênh lệch thực tế tháng ${mmyy(r.thang)}">${r.thucTeCL > 0 ? fmt(r.thucTeCL) : "0"}</button></td><td class="grp"><button type="button" class="link mbcell${r.mbSua ? " edited" : ""}" data-k="${r.thang}" title="${r.mbSua ? "Đã sửa riêng tháng này — " : ""}Bấm để đổi mặt bằng tháng ${mmyy(r.thang)}">${fmt(r.matBang)}</button></td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmt(r.luong[k])}</td>`).join("")}<td class="b${r.thucTra > 0 ? " muted2" : ""}"${r.thucTra > 0 ? ' style="text-decoration:line-through"' : ""}>${fmt(r.tongLuong)}</td><td><button type="button" class="link ttcell${r.thucTra > 0 ? " edited" : ""}" data-k="${r.thang}" title="Bấm để nhập lương thực trả tháng ${mmyy(r.thang)}">${r.thucTra > 0 ? fmt(r.thucTra) : "0"}</button></td>
           <td class="grp">${fmt(r.vanChuyen)}</td><td>${fmt(r.tienDien)}</td><td>${fmt(r.hoaHong)}</td>
-          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b conlai${r.conLai < 0 ? " am" : ""}"><button type="button" class="link clbtn" data-k="${r.thang}" title="Bấm để xem bảng kê">${fmt(r.conLai)}</button></td><td class="grp"><button type="button" class="link tcbtn" data-k="${r.thang}" title="${esc([...r.vayItems.map(v => `${v.ten}: ${fmt(v.tong)} (gốc ${fmt(v.goc)} + lãi ${fmt(v.lai)}${v.phi ? ` + phí ${fmt(v.phi)}` : ""})`), ...r.tcItems.map(t => `${t.nganHang}: ${fmt(t.traThang)}`)].join("\n") || "Bấm để quản lý tài chính")}">${fmt(r.taiChinh)}</button></td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}">${fmt(r.dongTien)}</td></tr>`;
+          <td class="grp b">${fmt(r.tongChiPhi)}</td><td class="b conlai${r.conLai < 0 ? " am" : ""}"><button type="button" class="link clbtn" data-k="${r.thang}" title="Bấm để xem bảng kê">${fmt(r.conLai)}</button></td><td class="grp"><button type="button" class="link tcbtn" data-k="${r.thang}" title="Bấm để xem chi tiết gốc / lãi tháng ${mmyy(r.thang)}">${fmt(r.taiChinh)}</button></td><td class="gop">${r.muaThang.map(p => `<span class="bico" data-pk="${pkey(p)}" title="${esc(buyTip(p))}\n(Bấm để sửa)">${iconOf(p)}</span>`).join("")}${r.gopItems.length ? `<button type="button" class="link gopamt" data-k="${r.thang}" title="Bấm để xem các khoản góp">${fmt(r.gopMay)}</button>` : fmt(r.gopMay)}<button type="button" class="plus" data-k="${r.thang}" title="Thêm máy cần mua tháng này">+</button></td><td class="grp b dongtien${r.dongTien < 0 ? " am" : ""}" title="${fmt(r.conLai)} − ${fmt(r.taiChinh)} − ${fmt(r.gopMay)}">${fmt(r.dongTien)}</td><td class="grp ${r.conNoMay > 0 ? "b" : "muted2"}">${fmt(r.conNoMay)}</td></tr>`;
       }).join("");
       renderFoot();
     }
@@ -567,7 +577,7 @@
       const maxMay = Math.max(0, ...rows.map(r => r.soMayIn));
       $("foot").innerHTML = `<tr><td class="l" colspan="2">Tổng cộng ${rows.length} tháng <span class="muted2">(tỷ)</span></td><td>${fmtT(s.dt)}</td><td>${fmtT(s.dtf)}</td><td>${fmtT(s.tdt)}</td>
         <td title="Số máy lớn nhất cần có">${maxMay}</td><td>${s.ca}</td><td class="grp">${fmtT(s.nvl)}</td><td>${fmtT(s.nvlF)}</td><td>${fmtT(s.cl)}</td><td>${fmtT(s.clf)}</td><td>${fmtT(s.tcl)}</td><td>${fmtT(s.ttcl)}</td><td class="grp">${fmtT(s.mb)}</td>${LUONG.map(([, k], j) => `<td${j ? "" : ' class="grp"'}>${fmtT(sl[k])}</td>`).join("")}<td>${fmtT(s.tl)}</td><td>${fmtT(s.ttr)}</td><td class="grp">${fmtT(s.vc)}</td><td>${fmtT(s.dien)}</td><td>${fmtT(s.hh)}</td>
-        <td class="grp">${fmtT(s.cp)}</td><td class="conlai${s.con < 0 ? " am" : ""}">${fmtT(s.con)}</td><td class="grp">${fmtT(s.tc)}</td><td>${fmtT(s.gm)}</td><td>${fmtT(rows.at(-1)?.conNoMay || 0)}</td><td class="grp dongtien${s.dtien < 0 ? " am" : ""}">${fmtT(s.dtien)}</td></tr>`;
+        <td class="grp">${fmtT(s.cp)}</td><td class="conlai${s.con < 0 ? " am" : ""}">${fmtT(s.con)}</td><td class="grp">${fmtT(s.tc)}</td><td>${fmtT(s.gm)}</td><td class="grp dongtien${s.dtien < 0 ? " am" : ""}">${fmtT(s.dtien)}</td><td class="grp">${fmtT(rows.at(-1)?.conNoMay || 0)}</td></tr>`;
       renderPurchases();
       const bad = rows.filter(r => !caValid(r.soCaIn));
       $("caWarn").hidden = !bad.length;
@@ -769,7 +779,7 @@
           ${line("Còn lại", fmt(r.conLai), "res" + (r.conLai < 0 ? " am" : ""))}
           ${line("Tài chính", minus(r.taiChinh), "after", r.taiChinhVay ? `khoản vay ${fmt(r.taiChinhVay)}${r.taiChinh - r.taiChinhVay > 0.0005 ? ` + khoản khác ${fmt(r.taiChinh - r.taiChinhVay)}` : ""}` : "")}
           ${line("Góp máy", minus(r.gopMay), "after")}
-          ${line("Dòng tiền", fmt(r.dongTien), "res" + (r.dongTien < 0 ? " am" : ""))}
+          ${line("LN (còn lại − tài chính − góp máy)", fmt(r.dongTien), "res" + (r.dongTien < 0 ? " am" : ""))}
         </tbody></table>`;
       document.body.appendChild(pop);
       const b = btn.getBoundingClientRect();
@@ -777,6 +787,35 @@
       pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
       pop.addEventListener("click", (ev) => ev.stopPropagation());
     });
+
+    // bấm ô Tài chính → popup diễn giải: từng khoản vay (dư nợ, lãi suất, gốc, lãi, phí) + khoản khác
+    function showTC(btn) {
+      closeBuy();
+      const r = rows.find(x => x.thang === btn.dataset.k); if (!r) return;
+      const coPhi = r.vayItems.some(v => v.phi > 0);
+      const dash = (v) => v > 0 ? fmt(v) : "—";
+      const sum = (f) => r.vayItems.reduce((a, v) => a + v[f], 0);
+      const khac = r.tcItems.reduce((a, t) => a + (+t.traThang || 0), 0);
+      const pop = document.createElement("div"); pop.className = "buypop gopdetail tcdetail";
+      pop.innerHTML = `<div class="t">Tài chính tháng ${mmyyyy(r.thang)} · ${fmt(r.taiChinh)}</div>
+        ${r.vayItems.length || r.tcItems.length ? `<table>
+          <thead><tr><th class="l">Khoản</th><th class="l">Số HĐ</th><th title="Dư nợ đầu tháng">Dư nợ</th><th>LS/năm</th><th>Gốc</th><th>Lãi</th>${coPhi ? "<th>Phí</th>" : ""}<th>Tổng</th></tr></thead>
+          <tbody>
+            ${r.vayItems.map(v => `<tr><td class="l">${esc(v.ten)}</td><td class="l muted2 hd">${esc(v.hd)}</td><td>${dash(v.duNoDau)}</td><td>${v.ls ? `${String(v.ls).replace(".", ",")}%` : "—"}</td><td>${dash(v.goc)}</td><td>${dash(v.lai)}</td>${coPhi ? `<td>${dash(v.phi)}</td>` : ""}<td class="b">${fmt(v.tong)}</td></tr>`).join("")}
+            ${r.tcItems.map(t => `<tr class="khac"><td class="l">${esc(t.nganHang || "Khoản khác")}</td><td class="l muted2" colspan="${coPhi ? 6 : 5}">nhập tay${t.dienGiai ? ` · ${esc(t.dienGiai)}` : ""}</td><td class="b">${fmt(+t.traThang || 0)}</td></tr>`).join("")}
+          </tbody>
+          <tfoot><tr><td class="l" colspan="4">Cộng</td><td>${dash(sum("goc"))}</td><td>${dash(sum("lai"))}</td>${coPhi ? `<td>${dash(sum("phi"))}</td>` : ""}<td>${fmt(r.taiChinh)}</td></tr></tfoot>
+        </table>
+        <div class="muted2 note">Lãi = dư nợ đầu tháng × lãi suất ÷ 12.${khac ? ` Khoản nhập tay ${fmt(khac)} không tách gốc/lãi.` : ""}</div>`
+        : `<div class="muted2">Tháng này không có khoản phải trả.</div>`}
+        <div class="acts"><button type="button" class="link" id="tcManage">Quản lý tài chính…</button>${loanList.length ? '<a class="link" href="loans.html">Danh sách khoản vay →</a>' : ""}</div>`;
+      document.body.appendChild(pop);
+      pop.querySelector("#tcManage").addEventListener("click", () => openTC(r.thang));
+      const b = btn.getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, b.right - pop.offsetWidth)) + "px";
+      pop.style.top = Math.max(8, b.bottom + pop.offsetHeight + 8 > innerHeight ? b.top - pop.offsetHeight - 4 : b.bottom + 4) + "px";
+      pop.addEventListener("click", (ev) => ev.stopPropagation());
+    }
 
     // bấm ô Thực tế CL → nhập chênh lệch thực tế (0 = dùng tổng chênh lệch)
     $("rows").addEventListener("click", (e) => {
@@ -852,7 +891,7 @@
 
     // bấm số tiền góp máy → diễn giải các khoản góp của tháng đó
     $("rows").addEventListener("click", (e) => {
-      const tcb = e.target.closest(".tcbtn"); if (tcb) { e.stopPropagation(); openTC(tcb.dataset.k); return; }
+      const tcb = e.target.closest(".tcbtn"); if (tcb) { e.stopPropagation(); showTC(tcb); return; }
       const cb = e.target.closest(".cab");
       if (cb) {  // − / + / ↺ số ca in
         const k = cb.closest(".castep").dataset.k, r = rows.find(x => x.thang === k), d = +cb.dataset.d;
