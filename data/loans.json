@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T07:10:39.125Z",
+  "updatedAt": "2026-11-30T07:10:56.345Z",
   "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
@@ -606,6 +606,31 @@
     },
     {
       "id": "v1796022517643",
+      "nganHang": "",
+      "soHopDong": "",
+      "hinhThuc": "Ngắn hạn",
+      "hanMuc": 0,
+      "giaiNgan": 0,
+      "gocDaTra": 0,
+      "laiSuat": 0,
+      "loaiLai": "Thả nổi",
+      "ngayDieuChinhLai": "",
+      "ngayGiaiNgan": "",
+      "ngayDaoHan": "",
+      "cachTraGoc": "deu",
+      "kyTraGoc": 1,
+      "ngayTraGocTiep": "",
+      "gocTraTiep": 0,
+      "taiSan": "",
+      "giaTriTaiSan": 0,
+      "taiCapVon": "",
+      "mucDich": "",
+      "phiKhac": 0,
+      "ghiChu": "",
+      "capNhat": "2026-11"
+    },
+    {
+      "id": "v1796022653990",
       "nganHang": "",
       "soHopDong": "",
       "hinhThuc": "Ngắn hạn",
