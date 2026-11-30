@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T07:12:47.291Z",
+  "updatedAt": "2026-11-30T07:17:05.566Z",
   "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
@@ -607,7 +607,7 @@
     {
       "id": "v1796022517643",
       "nganHang": "TECHCOM",
-      "soHopDong": "",
+      "soHopDong": "Hải Âu vay",
       "hinhThuc": "Ngắn hạn",
       "hanMuc": 0,
       "giaiNgan": 3986311182,
