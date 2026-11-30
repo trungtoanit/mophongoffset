@@ -30,6 +30,8 @@ const LOANS = (() => {
   // Mốc là tháng cập nhật số liệu (dư nợ = giải ngân − gốc đã trả tại tháng đó). Trước mốc: suy ngược theo cùng mức gốc/kỳ.
   function schedule(l) {
     const out = {}, rate = n(l.laiSuat) / 100 / 12, dates = gocDates(l);
+    // lãi suất mới (nếu có) áp dụng từ tháng điều chỉnh lãi trở đi
+    const kDC = n(l.laiSuatMoi) && ym(l.ngayDieuChinhLai), rateAt = (k) => kDC && k >= kDC ? n(l.laiSuatMoi) / 100 / 12 : rate;
     const anchor = ym(l.capNhat) || nowKey(), start = ym(l.ngayGiaiNgan), end = ym(l.ngayDaoHan);
     const bal0 = duNo(l), future = dates.filter(d => d >= anchor);
     const gocKy = n(l.gocTraTiep) || (future.length ? bal0 / future.length : 0);
@@ -46,7 +48,7 @@ const LOANS = (() => {
     for (let k = from; k <= to; k = addM(k, 1)) {
       const db = k < anchor ? balAt[k] : bal;
       if (db <= 0 && k >= anchor) break;
-      const lai = db * rate;
+      const lai = db * rateAt(k);
       let goc = 0;
       if (dates.includes(k)) goc = k >= anchor ? (k === end ? bal : Math.min(bal, gocKy)) : Math.min(db, gocKy);
       if (k >= anchor) bal = Math.max(0, bal - goc);
