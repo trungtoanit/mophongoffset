@@ -116,6 +116,24 @@
       input[type=date]::-webkit-calendar-picker-indicator { display: none; }
       a, .link { color: inherit !important; text-decoration: none !important; }
     }
+    /* gợi ý tối ưu */
+    .opt { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; margin: 0 0 14px; }
+    .opthead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border-bottom: 1px solid #eef0f3; }
+    .opthead h2 { margin: 0; font-size: 15px; }
+    .optsum { font-size: 12px; color: #374151; } .optsum b { color: #166534; }
+    .optref { margin-left: auto; font-size: 12px; color: #52514e; } .optref input { width: 52px; margin: 0 0 0 4px; padding: 2px 5px; font-size: 12px; text-align: right; }
+    .opt table { width: 100%; min-width: 0; }
+    .opt th { position: static; text-align: left; }
+    .opt td { text-align: left; white-space: normal; vertical-align: top; padding: 6px 8px; }
+    .opt td.n, .opt th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .opt tbody tr { cursor: pointer; } .opt tbody tr:hover td { background: #f8fafc; }
+    .opt .why { color: #374151; } .opt .todo { color: #1e3a8a; font-weight: 600; }
+    .opt .save { color: #166534; font-weight: 800; }
+    .lv { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .lv.hi { background: #fee2e2; color: #991b1b; } .lv.md { background: #fef3c7; color: #92400e; } .lv.lo { background: #e5e7eb; color: #374151; }
+    .optmore { padding: 6px 12px; font-size: 12px; }
+    tr.flash td { animation: flash 1.6s ease-out; }
+    @keyframes flash { 0%, 40% { background: #fde68a; } 100% { background: inherit; } }
     .hint { font-size: 12px; color: #6b7280; margin: 8px 0 0; line-height: 1.5; }
   </style>
 </head>
@@ -138,6 +156,7 @@
     </div>
 
     <div class="kpis" id="kpis"></div>
+    <section class="opt" id="opt"></section>
 
     <div class="legend">Lãi suất: <span><i style="background:#16a34a"></i>≤ 12% thấp</span><span><i style="background:#2563eb"></i>12–15% trung bình</span><span><i style="background:#eab308"></i>15–20% cao</span><span><i style="background:#dc2626"></i>> 20% rất cao — ưu tiên giảm nợ</span></div>
     <div class="wrap">
@@ -288,9 +307,88 @@
         kpi("Sắp đến hạn / quá hạn", `${sap} / ${qua}`, "sắp đến hạn: còn ≤ 30 ngày", qua ? "bad" : sap ? "hot" : "");
 
       renderPlan(k0);
+      renderOpt(k0);
       renderChart(k0);
       $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", "ACB Hải Âu", "TECHCOM Hải Âu", "Cá nhân ngoài", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
     }
+
+    // ---------- gợi ý khoản vay nên tối ưu ----------
+    const REF_KEY = "mophong_lai_thamchieu";
+    let optAll = false;
+    const pctTxt = (v) => (+v || 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + "%";
+    function renderOpt(k0) {
+      const ref = +localStorage.getItem(REF_KEY) || 12;  // lãi suất tham chiếu: mức có thể đảo nợ sang
+      const items = [];  // { lv: 3/2/1, idx: [i…], ten, duNo, rate, laiThang, why: [], todo: [], save }
+      const thieuList = [];  // khoản thiếu dữ liệu → nhắc riêng, không xếp vào bảng ưu tiên
+      const add = (o) => items.push({ why: [], todo: [], save: 0, ...o });
+      const dang = loans.map((l, i) => ({ l, i, du: LOANS.duNo(l) })).filter(x => x.du > 0);
+      dang.forEach(({ l, i, du }) => {
+        const r = +l.laiSuat || 0, it = { lv: 0, idx: [i], ten: l.nganHang || `Khoản ${i + 1}`, hd: l.soHopDong, duNo: du, rate: r, laiThang: LOANS.month(l, k0).lai, why: [], todo: [], save: 0 };
+        const con = LOANS.soNgayConLai(l), st = LOANS.tinhTrang(l), caNhan = /cá nhân|anh |chị /i.test(l.nganHang || "");
+        // 1. lãi suất cao hơn mức tham chiếu → đảo nợ / trả trước
+        if (r > ref) {
+          it.save = du * (r - ref) / 100;
+          if (r > 20) { it.lv = 3; it.why.push(`Lãi ${pctTxt(r)} rất cao (> 20%)`); it.todo.push("Ưu tiên trả trước gốc khoản này khi có dòng tiền dư"); }
+          else if (r > 15) { it.lv = Math.max(it.lv, 2); it.why.push(`Lãi ${pctTxt(r)} cao (15–20%)`); it.todo.push(`Đảo nợ sang khoản vay ngân hàng ~${pctTxt(ref)}`); }
+          else { it.lv = Math.max(it.lv, 1); it.why.push(`Lãi ${pctTxt(r)} cao hơn mức tham chiếu ${pctTxt(ref)}`); it.todo.push("Đàm phán giảm lãi khi gia hạn / đáo hạn"); }
+          if (it.save >= 300e6) it.lv = 3;
+        }
+        // 2. lãi suất sắp tăng
+        const kDC = LOANS.ym(l.ngayDieuChinhLai), rm = +l.laiSuatMoi || 0;
+        if (kDC && rm > r && kDC >= k0) {
+          it.lv = Math.max(it.lv, 2); it.why.push(`Lãi tăng ${pctTxt(r)} → ${pctTxt(rm)} từ ${mmyy(kDC)} (+${short(du * (rm - r) / 100 / 12)}/tháng)`);
+          it.todo.push(`Trước ${mmyy(kDC)}: đàm phán giữ lãi hoặc tất toán / đảo sang khoản rẻ hơn`);
+          it.save = Math.max(it.save, du * (rm - Math.max(r, ref)) / 100);
+        }
+        // 3. thả nổi + lãi đã cao → rủi ro tăng tiếp
+        if (l.loaiLai === "Thả nổi" && r > 15) it.why.push("Lãi thả nổi — có thể còn tăng");
+        // 4. hạn
+        if (st === "Quá hạn") { it.lv = 3; it.why.push(`Quá hạn ${-con} ngày`); it.todo.push("Xử lý ngay: tất toán hoặc làm hồ sơ gia hạn"); }
+        else if (con !== null && con >= 0 && con <= 30) {
+          it.lv = Math.max(it.lv, 2); it.why.push(`Đáo hạn sau ${con} ngày (${dmy(l.ngayDaoHan)})`);
+          it.todo.push(LOANS.daoHanLai(l) ? "Chuẩn bị hồ sơ đáo hạn lại, tranh thủ xin lãi thấp hơn" : `Chuẩn bị ${short(du)} trả gốc`);
+        }
+        // 5. vay cá nhân không có ngày đáo hạn
+        if (caNhan && !l.ngayDaoHan) { it.why.push("Vay cá nhân, chưa có ngày đáo hạn"); if (r > ref) it.todo.push("Ưu tiên chuyển sang vay ngân hàng có thế chấp"); }
+        // 6. thiếu dữ liệu → số liệu tài chính chưa chính xác
+        const thieu = [!r && "lãi suất", !l.ngayDaoHan && !LOANS.lichGoc(l) && l.hinhThuc !== "Thấu chi" && !caNhan && "ngày đáo hạn"].filter(Boolean);
+        if (thieu.length) thieuList.push({ i, ten: `${l.nganHang || `Khoản ${i + 1}`}${l.soHopDong ? " " + l.soHopDong : ""}`, thieu });
+        if (it.lv === 1 && it.why.length === 1 && it.save < 12e6) return;  // chênh lãi quá nhỏ → bỏ qua cho gọn
+        if (it.why.length && it.lv) items.push(it);
+      });
+      // 7. nhiều khoản đáo hạn dồn cùng 1 tháng
+      const byM = {};
+      dang.forEach(({ l, i, du }) => { const k = LOANS.ym(l.ngayDaoHan); if (k && k >= k0 && k <= LOANS.addM(k0, 3)) (byM[k] ||= []).push({ l, i, du }); });
+      Object.entries(byM).forEach(([k, arr]) => {
+        const tong = arr.reduce((a, x) => a + x.du, 0);
+        if (arr.length < 3 && tong < 3e9) return;
+        const nh = [...new Set(arr.map(x => x.l.nganHang))].join(", ");
+        add({ lv: 2, idx: arr.map(x => x.i), ten: `${arr.length} khoản ${nh}`, hd: `đáo hạn trong ${mmyy(k)}`, duNo: tong, rate: tong ? arr.reduce((a, x) => a + x.du * (+x.l.laiSuat || 0), 0) / tong : 0, laiThang: arr.reduce((a, x) => a + LOANS.month(x.l, k0).lai, 0),
+          why: [`${arr.length} khoản (${short(tong)}) đáo hạn dồn trong tháng ${mmyy(k)}`], todo: ["Gộp thành 1 hợp đồng hạn mức hoặc giãn ngày đáo hạn để giảm áp lực dòng tiền"] });
+      });
+      items.sort((a, b) => b.lv - a.lv || b.save - a.save || b.duNo - a.duNo);
+      const tSave = items.reduce((a, x) => a + x.save, 0), nHi = items.filter(x => x.lv === 3).length;
+      const LV = { 3: ["hi", "Cao"], 2: ["md", "Trung bình"], 1: ["lo", "Thấp"] };
+      const shown = optAll ? items : items.slice(0, 8);
+      $("opt").innerHTML = `<div class="opthead"><h2>Khoản vay nên tối ưu</h2>
+          <span class="optsum">${items.length ? `${items.length} khoản cần xem · ${nHi} ưu tiên cao${tSave ? ` · đảo/trả các khoản lãi cao về ${pctTxt(ref)} tiết kiệm ≈ <b>${short(tSave)}/năm</b> (${short(tSave / 12)}/tháng)` : ""}` : "Không có khoản nào cần tối ưu 👍"}</span>
+          <label class="optref" title="Lãi suất có thể vay được để đảo nợ — dùng để tính số tiền tiết kiệm">Lãi tham chiếu<input id="optRef" inputmode="decimal" value="${ref}">%</label></div>
+        ${items.length ? `<table><thead><tr><th>Mức</th><th>Khoản vay</th><th class="n">Dư nợ</th><th class="n">Lãi suất</th><th class="n">Lãi/tháng</th><th>Vấn đề</th><th>Đề xuất</th><th class="n">Tiết kiệm/năm</th></tr></thead><tbody>
+          ${shown.map(x => `<tr data-idx="${x.idx.join(",")}" title="Bấm để xem khoản vay trong bảng"><td><span class="lv ${LV[x.lv][0]}">${LV[x.lv][1]}</span></td>
+            <td><b>${esc(x.ten)}</b>${x.hd ? `<div class="muted2">${esc(x.hd)}</div>` : ""}</td><td class="n">${short(x.duNo)}</td><td class="n"><span class="gname ${rateCls(x.rate)}">${pctTxt(x.rate)}</span></td><td class="n">${short(x.laiThang)}</td>
+            <td class="why">${x.why.map(esc).join("<br>")}</td><td class="todo">${x.todo.map(esc).join("<br>")}</td><td class="n save">${x.save ? short(x.save) : "—"}</td></tr>`).join("")}
+        </tbody></table>${thieuList.length ? `<div class="optmore muted2" title="${esc(thieuList.map(x => `${x.ten}: thiếu ${x.thieu.join(", ")}`).join("\n"))}">ⓘ ${thieuList.length} khoản thiếu lãi suất / ngày đáo hạn — bổ sung để lịch trả và gợi ý chính xác hơn: ${thieuList.slice(0, 6).map(x => `<button type="button" class="link" data-goto="${x.i}">${esc(x.ten)}</button>`).join(", ")}${thieuList.length > 6 ? "…" : ""}</div>` : ""}${items.length > 8 ? `<div class="optmore"><button type="button" class="link" id="optMore">${optAll ? "Thu gọn" : `Xem tất cả ${items.length} khoản`}</button></div>` : ""}` : ""}`;
+    }
+    $("opt").addEventListener("change", (e) => { if (e.target.id !== "optRef") return; const v = +e.target.value.replace(",", ".") || 12; localStorage.setItem(REF_KEY, v); renderOpt(LOANS.nowKey()); });
+    $("opt").addEventListener("click", (e) => {
+      if (e.target.id === "optMore") { optAll = !optAll; renderOpt(LOANS.nowKey()); return; }
+      const tr = e.target.closest("tr[data-idx], [data-goto]"); if (!tr) return;
+      const idx = (tr.dataset.idx ?? tr.dataset.goto).split(",").map(Number);
+      idx.forEach(i => collapsed.delete((loans[i].nganHang || "").trim().toUpperCase())); render();
+      const rows = idx.map(i => $("rows").querySelector(`tr[data-i="${i}"]`)).filter(Boolean);
+      rows[0]?.scrollIntoView({ block: "center", behavior: "smooth" });
+      rows.forEach(r => { r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash"); });
+    });
 
     // biểu đồ cột chồng: gốc (dưới) + lãi (trên) + phí — mỗi cột là 1 tháng, rê chuột xem số
     function renderChart(k0) {
