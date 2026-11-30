@@ -16,7 +16,17 @@ const LOANS = (() => {
 
   // Danh sách tháng trả gốc (tăng dần), trong khoảng (tháng giải ngân, tháng đáo hạn]
   function gocDates(l) {
-    const end = ym(l.ngayDaoHan); if (!end) return [];
+    const end = ym(l.ngayDaoHan);
+    if (!end) {
+      // chưa có ngày đáo hạn nhưng có số gốc cố định mỗi kỳ → trả dần đến hết dư nợ
+      const g = n(l.gocTraTiep); if (!g || traCuoiKy(l)) return [];
+      const ky = Math.max(1, Math.round(+l.kyTraGoc || 1)), anchor = ym(l.capNhat) || nowKey(), start = ym(l.ngayGiaiNgan);
+      const out = []; let con = Math.ceil(duNo(l) / g - 1e-9);
+      for (let k = ym(l.ngayTraGocTiep) || anchor; con > 0 && out.length < 600; k = addM(k, ky)) {
+        if (k >= anchor) { out.push(k); con--; } else if (!start || k > start) out.push(k);
+      }
+      return out;
+    }
     if (traCuoiKy(l)) return [end];
     const start = ym(l.ngayGiaiNgan) || addM(end, -120), ky = Math.max(1, Math.round(+l.kyTraGoc || 1));
     const anchor = ym(l.ngayTraGocTiep) || end, out = new Set([end]);
