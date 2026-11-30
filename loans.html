@@ -82,6 +82,16 @@
     .kyback { margin: 0 0 0 2px; padding: 0 4px; background: none; color: #9ca3af; font-size: 12px; cursor: pointer; }
     .lgtag { display: inline-block; padding: 1px 7px; border-radius: 9px; background: #ede9fe; color: #5b21b6; font-size: 11px; font-weight: 700; cursor: help; }
     .kyback:hover { color: #2563eb; }
+    :root { --c-goc: #2a78d6; --c-lai: #eb6834; --c-phi: #1baf7a; }
+    .chhead { display: flex; align-items: center; gap: 16px; margin: 20px 0 8px; flex-wrap: wrap; } .chhead h2 { margin: 0; }
+    .lg2 { display: flex; gap: 12px; font-size: 12px; color: #52514e; } .lg2 i, .ctip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+    .hz { margin-left: auto; font-size: 12px; color: #52514e; } .hz select { font-size: 12px; padding: 2px 4px; }
+    .chartbox { position: relative; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px; }
+    #chart svg { display: block; } #chart .gl { stroke: #eef0f3; } #chart .gl.base { stroke: #9ca3af; }
+    #chart .ax { font-size: 11px; fill: #6b7280; } #chart .ax.now { fill: #0b0b0b; font-weight: 700; } #chart .pk { font-size: 11px; font-weight: 700; fill: #0b0b0b; }
+    #chart .hit { fill: transparent; } #chart g.bar.on .hit { fill: rgba(37, 99, 235, .06); } #chart g.bar { cursor: default; }
+    .ctip { position: absolute; z-index: 5; min-width: 170px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 8px 10px; font-size: 12px; pointer-events: none; }
+    .ctip div { display: flex; align-items: center; gap: 4px; margin-top: 3px; } .ctip span { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; } .ctip .tt { border-top: 1px solid #eef0f3; padding-top: 3px; font-weight: 700; }
     .hint { font-size: 12px; color: #6b7280; margin: 8px 0 0; line-height: 1.5; }
   </style>
 </head>
@@ -132,6 +142,10 @@
     </div>
     <p class="hint">Ô nền xám là tự tính. Dư nợ = Giải ngân − Gốc đã trả, tính tại tháng ở cột <b>Cập nhật</b> (tự ghi khi sửa số tiền). Lãi tháng = dư nợ đầu tháng × lãi suất ÷ 12. Gốc trả: <b>chia đều</b> theo kỳ đến ngày đáo hạn, hoặc <b>cuối kỳ</b> (trả 1 lần khi đáo hạn; thấu chi luôn là cuối kỳ). Phí khác tính vào tháng giải ngân. Số gốc + lãi mỗi tháng được cộng vào cột <b>Tài chính</b> bên trang Doanh thu.</p>
 
+    <div class="chhead"><h2>Gốc + lãi phải trả theo tháng</h2>
+      <div class="lg2"><span><i style="background:var(--c-goc)"></i>Gốc</span><span><i style="background:var(--c-lai)"></i>Lãi</span><span id="lgPhi" hidden><i style="background:var(--c-phi)"></i>Phí</span></div>
+      <label class="hz">Xem <select id="horizon"><option value="12">12 tháng</option><option value="24" selected>24 tháng</option><option value="36">36 tháng</option></select></label></div>
+    <div class="chartbox"><div id="chart"></div><div class="ctip" id="ctip" hidden></div></div>
     <h2>Kế hoạch chi trả 12 tháng tới</h2>
     <div class="plan"><table id="plan"></table></div>
   </main>
@@ -248,8 +262,50 @@
         kpi("Sắp đến hạn / quá hạn", `${sap} / ${qua}`, "sắp đến hạn: còn ≤ 30 ngày", qua ? "bad" : sap ? "hot" : "");
 
       renderPlan(k0);
+      renderChart(k0);
       $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", "ACB Hải Âu", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
     }
+
+    // biểu đồ cột chồng: gốc (dưới) + lãi (trên) + phí — mỗi cột là 1 tháng, rê chuột xem số
+    function renderChart(k0) {
+      const N = +$("horizon").value || 24, months = Array.from({ length: N }, (_, i) => LOANS.addM(k0, i));
+      const d = months.map(k => { const t = { k, goc: 0, lai: 0, phi: 0 }; loans.forEach(l => { const m = LOANS.month(l, k); t.goc += m.goc; t.lai += m.lai; t.phi += m.phi; }); t.tong = t.goc + t.lai + t.phi; return t; });
+      const coPhi = d.some(x => x.phi > 0); $("lgPhi").hidden = !coPhi;
+      const W = Math.max(640, $("chart").clientWidth || 900), H = 260, L = 56, R = 12, T = 18, B = 34, pw = W - L - R, ph = H - T - B;
+      const max = Math.max(1, ...d.map(x => x.tong));
+      const step = [1e8, 2e8, 5e8, 1e9, 2e9, 5e9, 1e10, 2e10].find(s => max / s <= 5) || 5e10, top = Math.ceil(max / step) * step;
+      const y = (v) => T + ph - v / top * ph, slot = pw / N, bw = Math.max(6, Math.min(36, slot * 0.62));
+      let g = "";
+      for (let v = 0; v <= top + 1; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl${v ? "" : " base"}"/><text x="${L - 6}" y="${y(v) + 4}" class="ax" text-anchor="end">${v ? short(v) : "0"}</text>`;
+      const iMax = d.reduce((a, x, i) => x.tong > d[a].tong ? i : a, 0);
+      const bars = d.map((x, i) => {
+        const cx = L + slot * i + slot / 2, x0 = cx - bw / 2; let acc = 0, segs = "";
+        const parts = [["goc", "var(--c-goc)"], ["lai", "var(--c-lai)"], ["phi", "var(--c-phi)"]].filter(([f]) => x[f] > 0);
+        parts.forEach(([f, c], j) => {
+          const y1 = y(acc + x[f]), y0 = y(acc); acc += x[f];
+          const last = j === parts.length - 1, hgt = Math.max(0, y0 - y1 - (j ? 2 : 0));  // khe 2px giữa các phần
+          segs += last ? `<path d="M${x0},${y1 + hgt + (j ? 0 : 0)} V${y1 + 4} Q${x0},${y1} ${x0 + 4},${y1} H${x0 + bw - 4} Q${x0 + bw},${y1} ${x0 + bw},${y1 + 4} V${y1 + hgt} Z" fill="${c}"/>` : `<rect x="${x0}" y="${y1}" width="${bw}" height="${hgt}" fill="${c}"/>`;
+        });
+        const lbl = (i % Math.ceil(N / 12) === 0) ? `<text x="${cx}" y="${H - B + 16}" class="ax${i ? "" : " now"}" text-anchor="middle">${mmyy(x.k).replace("/20", "/")}</text>` : "";
+        const peak = i === iMax && x.tong > 0 ? `<text x="${cx}" y="${y(x.tong) - 5}" class="pk" text-anchor="middle">${short(x.tong)}</text>` : "";
+        return `<g class="bar" data-i="${i}">${segs}<rect x="${L + slot * i}" y="${T}" width="${slot}" height="${ph}" class="hit"/></g>${lbl}${peak}`;
+      }).join("");
+      $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="Gốc và lãi phải trả ${N} tháng tới">${g}${bars}</svg>`;
+      const tip = $("ctip");
+      $("chart").querySelectorAll("g.bar").forEach(el => {
+        el.addEventListener("mouseenter", () => {
+          const x = d[+el.dataset.i]; el.classList.add("on");
+          tip.innerHTML = `<b>Tháng ${mmyy(x.k)}</b><div><i style="background:var(--c-goc)"></i>Gốc <span>${fmt(x.goc)}</span></div><div><i style="background:var(--c-lai)"></i>Lãi <span>${fmt(x.lai)}</span></div>${x.phi ? `<div><i style="background:var(--c-phi)"></i>Phí <span>${fmt(x.phi)}</span></div>` : ""}<div class="tt">Tổng <span>${fmt(x.tong)}</span></div>`;
+          tip.hidden = false;
+          const r = el.getBoundingClientRect(), box = $("chart").getBoundingClientRect();
+          tip.style.left = Math.min(box.width - tip.offsetWidth - 4, Math.max(4, r.left - box.left + r.width / 2 - tip.offsetWidth / 2)) + "px";
+          tip.style.top = "4px";
+        });
+        el.addEventListener("mouseleave", () => { el.classList.remove("on"); tip.hidden = true; });
+      });
+    }
+    $("horizon").addEventListener("change", () => renderChart(LOANS.nowKey()));
+    addEventListener("resize", () => { clearTimeout(window.__rc); window.__rc = setTimeout(() => renderChart(LOANS.nowKey()), 150); });
 
     function renderPlan(k0) {
       const months = Array.from({ length: 12 }, (_, i) => LOANS.addM(k0, i));
