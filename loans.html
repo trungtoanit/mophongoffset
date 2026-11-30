@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khoản vay – Mô phỏng Offset</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="auth.js"></script>
+  <script>requireAuth();</script>
+  <script src="autoreload.js" defer></script>
+  <script src="github.js"></script>
+  <script src="loans.js"></script>
+  <style>
+    nav a { color: #2563eb; text-decoration: none; margin-right: 16px; }
+    .content { max-width: none; padding: 8px 24px 24px; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 36px; margin: 0 0 10px; font-size: 12px; color: #6b7280; }
+    .ttl { margin: 0 6px 0 0; font-size: 18px; color: #1d2330; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; display: inline-block; flex: none; }
+    .dot.ok { background: #16a34a; } .dot.busy { background: #f59e0b; } .dot.err { background: #dc2626; }
+    .stat { flex: 1 1 200px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conn { display: flex; gap: 6px; align-items: center; margin-left: auto; }
+    .conn input { width: 180px; padding: 4px 6px; font-size: 12px; }
+    .bar button:not(.link) { margin: 0; padding: 5px 12px; font-size: 12px; white-space: nowrap; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 12px; }
+    .kpi .k { font-size: 11px; font-weight: 600; color: #6b7280; }
+    .kpi .v { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi .s { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .kpi.hot { border-color: #f59e0b; background: #fffbeb; }
+    .kpi.bad .v { color: #dc2626; }
+    .wrap { overflow: auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; max-height: calc(100vh - 330px); min-height: 160px; }
+    table { border-collapse: separate; border-spacing: 0; font-size: 12px; width: max-content; min-width: 100%; }
+    th, td { padding: 4px 6px; border-bottom: 1px solid #eef0f3; text-align: right; white-space: nowrap; vertical-align: middle; }
+    th { position: sticky; top: 0; z-index: 2; background: #f9fafb; font-size: 11px; color: #374151; font-weight: 700; }
+    thead tr:nth-child(2) th { top: 25px; }
+    th.g { text-align: center; border-left: 2px solid #e5e7eb; color: #2563eb; }
+    td.gl, th.gl { border-left: 2px solid #e5e7eb; }
+    .l { text-align: left; }
+    td.sx, th.sx { position: sticky; left: 0; z-index: 1; background: #fff; }
+    th.sx { z-index: 3; background: #f9fafb; }
+    td.sx2, th.sx2 { position: sticky; left: 26px; z-index: 1; background: #fff; box-shadow: 2px 0 0 #e5e7eb; }
+    th.sx2 { z-index: 3; background: #f9fafb; }
+    td.c { background: #f6f7f9; font-weight: 600; font-variant-numeric: tabular-nums; }
+    td.c.b { color: #1d4ed8; font-weight: 800; }
+    th .u { display: block; font-weight: 500; color: #9ca3af; font-size: 10px; }
+    th.req { color: #1d2330; }
+    input.f, select.f { margin: 0; padding: 3px 5px; font-size: 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; font-family: inherit; }
+    input.f:hover, select.f:hover { border-color: #d1d5db; }
+    input.f:focus { border-color: #2563eb; outline: none; background: #fff; }
+    input.m { width: 118px; text-align: right; font-variant-numeric: tabular-nums; }
+    input.p { width: 54px; text-align: right; }
+    input.t { width: 140px; } input.t.w { width: 200px; } input.t.s { width: 110px; }
+    input.d { width: 122px; }
+    .st { display: inline-block; padding: 1px 8px; border-radius: 9px; font-size: 11px; font-weight: 700; }
+    .st.ok { background: #dcfce7; color: #166534; } .st.soon { background: #fef3c7; color: #92400e; } .st.over { background: #fee2e2; color: #991b1b; } .st.done { background: #e5e7eb; color: #4b5563; }
+    .xbtn { margin: 0; padding: 2px 6px; background: none; color: #9ca3af; font-size: 14px; }
+    .xbtn:hover { background: #fee2e2; color: #dc2626; }
+    tfoot td { position: sticky; bottom: 0; background: #f9fafb; font-weight: 800; border-top: 1px solid #e5e7eb; }
+    h2 { font-size: 15px; margin: 20px 0 8px; }
+    .plan { overflow: auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; }
+    .plan td.now, .plan th.now { background: #fff7d6; }
+    .plan td.tot { font-weight: 800; }
+    .muted2 { color: #9ca3af; }
+    .hint { font-size: 12px; color: #6b7280; margin: 8px 0 0; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav><strong style="margin-right:20px">Mô phỏng Offset</strong><a href="index.html">Trang chủ</a><a href="revenue.html">Doanh thu</a><a href="machines.html">Danh sách máy</a><a href="loans.html"><b>Khoản vay</b></a></nav>
+    <span>Xin chào, <b id="user"></b> · <button class="link" onclick="logout()">Đăng xuất</button></span>
+  </header>
+  <main class="content">
+    <div class="bar">
+      <h1 class="ttl">Quản lý khoản vay</h1>
+      <span class="dot" id="dot"></span><span class="stat" id="status">Đang tải…</span>
+      <button type="button" id="add">＋ Thêm khoản vay</button>
+      <div class="conn" id="connectBox" hidden>
+        <input type="password" id="token" placeholder="GitHub token để lưu" autocomplete="off">
+        <button type="button" id="connect">Kết nối</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sx" rowspan="2">#</th><th class="sx2 l req" rowspan="2">Ngân hàng /<br>bên cho vay</th>
+            <th class="g" colspan="2">Hồ sơ</th>
+            <th class="g" colspan="6">Số tiền (VND)</th>
+            <th class="g" colspan="4">Lãi suất</th>
+            <th class="g" colspan="7">Thời hạn &amp; lịch trả gốc</th>
+            <th class="g" colspan="3">Tài sản thế chấp</th>
+            <th class="g" colspan="4">Khác</th>
+            <th rowspan="2"></th>
+          </tr>
+          <tr>
+            <th class="l gl">Số HĐ vay</th><th class="l">Hình thức</th>
+            <th class="gl">Hạn mức tín dụng</th><th class="req">Giải ngân ban đầu</th><th class="req">Gốc đã trả</th><th>Dư nợ gốc<span class="u">tự tính</span></th><th>Hạn mức còn<span class="u">tự tính</span></th><th>Phí &amp; chi phí khác</th>
+            <th class="gl req">%/năm</th><th class="l">Cố định / thả nổi</th><th class="l">Ngày điều chỉnh tiếp</th><th>Lãi tháng này<span class="u">tự tính</span></th>
+            <th class="l gl req">Ngày giải ngân</th><th class="l req">Ngày đáo hạn</th><th>Còn (ngày)<span class="u">tự tính</span></th><th class="l" title="Cách trả gốc — dùng để tính số tiền phải chi mỗi tháng">Cách trả gốc</th><th class="l">Ngày trả gốc tiếp</th><th title="Để trống: tự chia đều dư nợ cho các kỳ còn lại">Gốc trả kỳ tới<span class="u">trống = chia đều</span></th><th>Gốc+lãi tháng này<span class="u">tự tính</span></th>
+            <th class="l gl">Tài sản</th><th>Giá trị</th><th class="l">Tái cấp vốn / gia hạn</th>
+            <th class="l gl">Mục đích vay</th><th class="l">Tình trạng<span class="u">tự tính</span></th><th class="l">Ghi chú</th><th class="l">Cập nhật</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+    <p class="hint">Ô nền xám là tự tính. Dư nợ = Giải ngân − Gốc đã trả, tính tại tháng ở cột <b>Cập nhật</b> (tự ghi khi sửa số tiền). Lãi tháng = dư nợ đầu tháng × lãi suất ÷ 12. Gốc trả: <b>chia đều</b> theo kỳ đến ngày đáo hạn, hoặc <b>cuối kỳ</b> (trả 1 lần khi đáo hạn; thấu chi luôn là cuối kỳ). Phí khác tính vào tháng giải ngân. Số gốc + lãi mỗi tháng được cộng vào cột <b>Tài chính</b> bên trang Doanh thu.</p>
+
+    <h2>Kế hoạch chi trả 12 tháng tới</h2>
+    <div class="plan"><table id="plan"></table></div>
+  </main>
+
+  <script>
+    document.getElementById("user").textContent = currentUser();
+    const $ = (id) => document.getElementById(id);
+    const FILE = LOANS.FILE;
+    const HINH_THUC = ["Ngắn hạn", "Trung hạn", "Dài hạn", "Thấu chi"];
+    const TAI_CAP = ["", "Có thể gia hạn", "Đang đàm phán", "Không gia hạn"];
+    let loans = [];
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const money = (v) => +v ? Math.round(+v).toLocaleString("vi-VN") : "";
+    const fmt = (v) => (Math.round(+v || 0)).toLocaleString("vi-VN");
+    // gọn: 1,2 tỷ / 350tr
+    const short = (v) => { v = +v || 0; if (Math.abs(v) >= 1e9) return (v / 1e9).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + " tỷ"; if (Math.abs(v) >= 1e6) return Math.round(v / 1e6).toLocaleString("vi-VN") + "tr"; return fmt(v); };
+    const mmyy = (k) => k ? `${k.slice(5)}/${k.slice(0, 4)}` : "";
+    const dmy = (d) => d ? d.split("-").reverse().join("/") : "";
+    function setStatus(t, k = "") { $("status").textContent = t; $("status").title = t; $("dot").className = "dot " + k; }
+    function showConnect() { $("connectBox").hidden = !!GH.token(); }
+    const opt = (list, v) => list.map(x => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
+    const stClass = { "Bình thường": "ok", "Sắp đến hạn": "soon", "Quá hạn": "over", "Đã tất toán": "done" };
+
+    function render() {
+      const k0 = LOANS.nowKey();
+      $("rows").innerHTML = loans.map((l, i) => {
+        const m = LOANS.month(l, k0), con = LOANS.soNgayConLai(l), st = LOANS.tinhTrang(l), gt = LOANS.gocTiep(l);
+        const inp = (f, cls, extra = "") => `<input class="f ${cls}" data-f="${f}" value="${esc(l[f])}"${extra}>`;
+        const mon = (f, ph = "") => `<input class="f m" data-f="${f}" inputmode="numeric" value="${money(l[f])}" placeholder="${ph}">`;
+        const date = (f) => `<input class="f d" type="date" data-f="${f}" value="${esc(l[f])}">`;
+        return `<tr data-i="${i}">
+          <td class="sx muted2">${i + 1}</td>
+          <td class="sx2 l">${inp("nganHang", "t s", ' list="nhList" placeholder="Tên ngân hàng"')}</td>
+          <td class="l gl">${inp("soHopDong", "t s")}</td>
+          <td class="l"><select class="f" data-f="hinhThuc">${opt(HINH_THUC, l.hinhThuc)}</select></td>
+          <td class="gl">${mon("hanMuc")}</td><td>${mon("giaiNgan")}</td><td>${mon("gocDaTra", "0")}</td>
+          <td class="c b">${fmt(LOANS.duNo(l))}</td><td class="c">${l.hanMuc ? fmt(LOANS.hanMucCon(l)) : "—"}</td><td>${mon("phiKhac")}</td>
+          <td class="gl"><input class="f p" data-f="laiSuat" inputmode="decimal" value="${esc(l.laiSuat)}" placeholder="%"></td>
+          <td class="l"><select class="f" data-f="loaiLai">${opt(["Cố định", "Thả nổi"], l.loaiLai)}</select></td>
+          <td class="l">${date("ngayDieuChinhLai")}</td>
+          <td class="c">${fmt(m.lai)}</td>
+          <td class="l gl">${date("ngayGiaiNgan")}</td><td class="l">${date("ngayDaoHan")}</td>
+          <td class="c${con !== null && con <= 30 ? " b" : ""}">${con === null ? "—" : con}</td>
+          <td class="l"><select class="f" data-f="cachTraGoc"${l.hinhThuc === "Thấu chi" ? " disabled" : ""}><option value="deu"${l.cachTraGoc !== "cuoiky" ? " selected" : ""}>Chia đều</option><option value="cuoiky"${l.cachTraGoc === "cuoiky" || l.hinhThuc === "Thấu chi" ? " selected" : ""}>Cuối kỳ</option></select>${l.cachTraGoc !== "cuoiky" && l.hinhThuc !== "Thấu chi" ? ` <select class="f" data-f="kyTraGoc" title="Kỳ trả gốc">${[1, 3, 6, 12].map(k => `<option value="${k}"${+(l.kyTraGoc || 1) === k ? " selected" : ""}>${k} th</option>`).join("")}</select>` : ""}</td>
+          <td class="l">${date("ngayTraGocTiep")}${!l.ngayTraGocTiep && gt ? `<div class="muted2" style="font-size:10px">≈ ${mmyy(gt.thang)}</div>` : ""}</td>
+          <td>${mon("gocTraTiep", gt ? fmt(gt.goc) : "")}</td>
+          <td class="c b">${fmt(m.tong)}</td>
+          <td class="l gl">${inp("taiSan", "t")}</td><td>${mon("giaTriTaiSan")}</td>
+          <td class="l"><select class="f" data-f="taiCapVon">${opt(TAI_CAP, l.taiCapVon || "")}</select></td>
+          <td class="l gl">${inp("mucDich", "t")}</td>
+          <td class="l"><span class="st ${stClass[st]}">${st}</span></td>
+          <td class="l">${inp("ghiChu", "t w")}</td>
+          <td class="l"><input class="f" type="month" data-f="capNhat" value="${esc(l.capNhat || k0)}" title="Tháng của số liệu Gốc đã trả" style="width:118px"></td>
+          <td><button type="button" class="xbtn" title="Xoá khoản vay">×</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="32" class="l muted2" style="padding:16px">Chưa có khoản vay nào — bấm “＋ Thêm khoản vay”.</td></tr>`;
+
+      const sum = (fn) => loans.reduce((a, l) => a + (+fn(l) || 0), 0);
+      const tDuNo = sum(LOANS.duNo), tHanMuc = sum(l => l.hanMuc), tCon = sum(LOANS.hanMucCon);
+      const mNow = loans.map(l => LOANS.month(l, k0)), tLai = mNow.reduce((a, m) => a + m.lai, 0), tGoc = mNow.reduce((a, m) => a + m.goc, 0), tTong = mNow.reduce((a, m) => a + m.tong, 0);
+      $("foot").innerHTML = loans.length ? `<tr><td class="sx"></td><td class="sx2 l">Tổng ${loans.length} khoản</td><td class="gl"></td><td></td>
+        <td class="gl">${fmt(tHanMuc)}</td><td>${fmt(sum(l => l.giaiNgan))}</td><td>${fmt(sum(l => l.gocDaTra))}</td><td>${fmt(tDuNo)}</td><td>${fmt(tCon)}</td><td>${fmt(sum(l => l.phiKhac))}</td>
+        <td class="gl"></td><td></td><td></td><td>${fmt(tLai)}</td><td class="gl"></td><td></td><td></td><td></td><td></td><td></td><td>${fmt(tTong)}</td>
+        <td class="gl"></td><td>${fmt(sum(l => l.giaTriTaiSan))}</td><td></td><td class="gl"></td><td></td><td></td><td></td><td></td></tr>` : "";
+
+      // lãi suất bình quân gia quyền theo dư nợ
+      const avgRate = tDuNo ? sum(l => LOANS.duNo(l) * (+l.laiSuat || 0)) / tDuNo : 0;
+      const sts = loans.map(LOANS.tinhTrang), qua = sts.filter(s => s === "Quá hạn").length, sap = sts.filter(s => s === "Sắp đến hạn").length;
+      const kpi = (k, v, s = "", cls = "") => `<div class="kpi ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+      $("kpis").innerHTML =
+        kpi(`Phải chi tháng ${mmyy(k0)}`, short(tTong), `gốc ${short(tGoc)} · lãi ${short(tLai)}`, "hot") +
+        kpi("Dư nợ gốc hiện tại", short(tDuNo), `${loans.length} khoản vay`) +
+        kpi("Hạn mức còn giải ngân", short(tCon), tHanMuc ? `trên tổng hạn mức ${short(tHanMuc)}` : "chưa nhập hạn mức") +
+        kpi("Lãi suất bình quân", avgRate ? avgRate.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + "%/năm" : "—", "theo dư nợ") +
+        kpi("Sắp đến hạn / quá hạn", `${sap} / ${qua}`, "sắp đến hạn: còn ≤ 30 ngày", qua ? "bad" : sap ? "hot" : "");
+
+      renderPlan(k0);
+      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
+    }
+
+    function renderPlan(k0) {
+      const months = Array.from({ length: 12 }, (_, i) => LOANS.addM(k0, i));
+      const data = loans.map(l => months.map(k => LOANS.month(l, k)));
+      const head = `<thead><tr><th class="l">Khoản vay</th>${months.map((k, i) => `<th class="${i === 0 ? "now" : ""}">${mmyy(k)}</th>`).join("")}<th>Tổng 12 tháng</th></tr></thead>`;
+      const row = (name, vals, cls = "") => `<tr><td class="l ${cls}">${name}</td>${vals.map((v, i) => `<td class="${cls}${i === 0 ? " now" : ""}" ${v.title ? `title="${esc(v.title)}"` : ""}>${v.v ? short(v.v) : "—"}</td>`).join("")}<td class="${cls} tot">${short(vals.reduce((a, v) => a + v.v, 0))}</td></tr>`;
+      const body = loans.map((l, i) => row(esc(l.nganHang || `Khoản ${i + 1}`) + (l.soHopDong ? ` <span class="muted2">${esc(l.soHopDong)}</span>` : ""),
+        data[i].map(m => ({ v: m.tong, title: `Gốc ${fmt(m.goc)} · Lãi ${fmt(m.lai)}${m.phi ? ` · Phí ${fmt(m.phi)}` : ""}` })))).join("");
+      const col = (f) => months.map((_, j) => ({ v: data.reduce((a, d) => a + d[j][f], 0) }));
+      $("plan").innerHTML = head + `<tbody>${body}${row("Gốc", col("goc"))}${row("Lãi", col("lai"))}${row("Tổng phải chi", col("tong"), "tot")}</tbody>`;
+    }
+
+    // ---------- lưu ----------
+    let timer = null, saving = false, pending = false, waiting = false;
+    window.canReload = () => !saving && !waiting && !pending && !["INPUT", "SELECT"].includes(document.activeElement?.tagName);
+    function scheduleSave() {
+      if (!GH.token()) { setStatus("Chưa kết nối GitHub — thay đổi CHƯA được lưu. Dán token bên phải để lưu.", "err"); $("token").focus(); return; }
+      setStatus("Đang chờ lưu…", "busy"); waiting = true;
+      clearTimeout(timer); timer = setTimeout(save, 1200);
+    }
+    async function save() {
+      if (saving) { pending = true; return; }
+      saving = true; waiting = false; setStatus("Đang lưu lên GitHub…", "busy");
+      try {
+        await GH.save(FILE, { updatedAt: new Date().toISOString(), updatedBy: currentUser(), donVi: "VND", loans }, `Cập nhật khoản vay (${currentUser()})`);
+        setStatus(`Đã lưu vào ${FILE} lúc ${new Date().toLocaleTimeString("vi-VN")}`, "ok");
+      } catch (e) { setStatus(`Lưu thất bại: ${e.message}`, "err"); }
+      finally { saving = false; if (pending) { pending = false; save(); } }
+    }
+
+    // ---------- sự kiện ----------
+    const MONEY = ["hanMuc", "giaiNgan", "gocDaTra", "phiKhac", "gocTraTiep", "giaTriTaiSan"];
+    $("rows").addEventListener("input", (e) => {
+      const el = e.target; if (!el.classList.contains("m")) return;
+      const d = el.value.replace(/[^\d]/g, ""); el.value = d ? (+d).toLocaleString("vi-VN") : "";
+    });
+    $("rows").addEventListener("change", (e) => {
+      const el = e.target, tr = el.closest("tr[data-i]"), f = el.dataset.f; if (!tr || !f) return;
+      const l = loans[+tr.dataset.i];
+      if (MONEY.includes(f)) l[f] = +el.value.replace(/[^\d]/g, "") || 0;
+      else if (f === "laiSuat") l[f] = +el.value.replace(",", ".") || 0;
+      else if (f === "kyTraGoc") l[f] = +el.value;
+      else l[f] = el.value.trim();
+      // sửa số tiền gốc → số liệu tính tại tháng này
+      if (f === "gocDaTra" || f === "giaiNgan") l.capNhat = LOANS.nowKey();
+      render(); scheduleSave();
+    });
+    $("rows").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("xbtn")) return;
+      const i = +e.target.closest("tr[data-i]").dataset.i, l = loans[i];
+      if (confirm(`Xoá khoản vay ${l.nganHang || "(chưa đặt tên)"}${l.soHopDong ? " – " + l.soHopDong : ""}?`)) { loans.splice(i, 1); render(); scheduleSave(); }
+    });
+    $("add").addEventListener("click", () => {
+      loans.push({ id: "v" + Date.now(), nganHang: "", soHopDong: "", hinhThuc: "Ngắn hạn", hanMuc: 0, giaiNgan: 0, gocDaTra: 0, laiSuat: 0, loaiLai: "Thả nổi", ngayDieuChinhLai: "", ngayGiaiNgan: "", ngayDaoHan: "", cachTraGoc: "deu", kyTraGoc: 1, ngayTraGocTiep: "", gocTraTiep: 0, taiSan: "", giaTriTaiSan: 0, taiCapVon: "", mucDich: "", phiKhac: 0, ghiChu: "", capNhat: LOANS.nowKey() });
+      render(); scheduleSave();
+      const inp = $("rows").querySelector("tr:last-child input[data-f=nganHang]"); inp?.scrollIntoView({ block: "center" }); inp?.focus();
+    });
+    $("connect").addEventListener("click", async () => {
+      const t = $("token").value.trim(); if (!t) return;
+      setStatus("Đang kiểm tra token…", "busy");
+      try { await GH.connect(t); $("token").value = ""; showConnect(); save(); }
+      catch (e) { setStatus(`Kết nối thất bại: ${e.message}`, "err"); }
+    });
+
+    document.body.insertAdjacentHTML("beforeend", '<datalist id="nhList"></datalist>');
+    (async () => {
+      showConnect();
+      const data = await GH.load(FILE);
+      loans = data?.loans || [];
+      render();
+      setStatus(data?.updatedAt ? `Đã tải · cập nhật lần cuối ${new Date(data.updatedAt).toLocaleString("vi-VN")}${data.updatedBy ? " bởi " + data.updatedBy : ""}` : "Chưa có dữ liệu khoản vay", data ? "ok" : "");
+    })();
+  </script>
+</body>
+</html>
