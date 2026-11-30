@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T07:00:33.913Z",
+  "updatedAt": "2026-11-30T07:00:37.856Z",
   "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
@@ -581,7 +581,7 @@
     },
     {
       "id": "v1796022031907",
-      "nganHang": "",
+      "nganHang": "MB",
       "soHopDong": "",
       "hinhThuc": "Ngắn hạn",
       "hanMuc": 0,
