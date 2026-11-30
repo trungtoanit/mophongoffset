@@ -114,7 +114,7 @@
           <tr>
             <th class="l gl">Số HĐ vay</th><th class="l">Hình thức</th>
             <th class="gl">Hạn mức tín dụng</th><th class="req">Giải ngân ban đầu</th><th class="req">Gốc đã trả</th><th>Dư nợ gốc<span class="u">tự tính</span></th><th>Hạn mức còn<span class="u">tự tính</span></th><th>Phí &amp; chi phí khác</th>
-            <th class="gl req">%/năm</th><th class="l">Cố định / thả nổi</th><th class="l">Ngày điều chỉnh tiếp</th><th>Lãi tháng này<span class="u">tự tính</span></th>
+            <th class="gl req">%/năm</th><th class="l">Cố định / thả nổi</th><th class="l">Ngày điều chỉnh tiếp<span class="u">→ lãi suất mới</span></th><th>Lãi tháng này<span class="u">tự tính</span></th>
             <th class="l gl req">Ngày giải ngân</th><th class="l req">Ngày đáo hạn</th><th>Còn (ngày)<span class="u">tự tính</span></th><th class="l" title="Cách trả gốc — dùng để tính số tiền phải chi mỗi tháng">Cách trả gốc</th><th class="l">Ngày trả gốc tiếp</th><th title="Để trống: tự chia đều dư nợ cho các kỳ còn lại">Gốc trả kỳ tới<span class="u">trống = chia đều</span></th><th>Gốc+lãi tháng này<span class="u">tự tính</span></th>
             <th class="l gl">Tài sản</th><th>Giá trị</th><th class="l">Tái cấp vốn / gia hạn</th>
             <th class="l gl">Mục đích vay</th><th class="l">Tình trạng<span class="u">tự tính</span></th><th class="l">Ghi chú</th><th class="l">Cập nhật</th>
@@ -186,7 +186,7 @@
           <td class="c b">${fmt(LOANS.duNo(l))}</td><td class="c">${l.hanMuc ? fmt(LOANS.hanMucCon(l)) : "—"}</td><td>${mon("phiKhac")}</td>
           <td class="gl rate"><input class="f p" data-f="laiSuat" inputmode="decimal" value="${esc(l.laiSuat)}" placeholder="%"></td>
           <td class="l"><select class="f" data-f="loaiLai">${opt(["Cố định", "Thả nổi"], l.loaiLai)}</select></td>
-          <td class="l">${date("ngayDieuChinhLai")}</td>
+          <td class="l">${date("ngayDieuChinhLai")}<span class="muted2"> →</span><input class="f p" data-f="laiSuatMoi" inputmode="decimal" value="${esc(l.laiSuatMoi || "")}" placeholder="% mới" title="Lãi suất mới, áp dụng từ tháng điều chỉnh lãi"></td>
           <td class="c">${fmt(m.lai)}</td>
           <td class="l gl">${date("ngayGiaiNgan")}</td><td class="l">${date("ngayDaoHan")}</td>
           <td class="c${con !== null && con <= 30 ? " b" : ""}">${con === null ? "—" : con}</td>
@@ -277,7 +277,7 @@
       const el = e.target, tr = el.closest("tr[data-i]"), f = el.dataset.f; if (!tr || !f) return;
       const l = loans[+tr.dataset.i];
       if (MONEY.includes(f)) l[f] = +el.value.replace(/[^\d]/g, "") || 0;
-      else if (f === "laiSuat") l[f] = +el.value.replace(",", ".") || 0;
+      else if (f === "laiSuat" || f === "laiSuatMoi") l[f] = +el.value.replace(",", ".") || 0;
       else if (f === "kyTraGoc") {
         if (el.value === "tu") { kyTuNhap.add(l.id); render(); document.querySelector(`tr[data-i="${tr.dataset.i}"] .kyn`)?.select(); return; }
         l[f] = Math.min(120, Math.max(1, Math.round(+el.value) || 1));
