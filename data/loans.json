@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T05:54:08.915Z",
+  "updatedAt": "2026-11-30T05:54:19.186Z",
   "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
@@ -417,7 +417,7 @@
       "ngayDieuChinhLai": "",
       "ngayGiaiNgan": "",
       "ngayDaoHan": "",
-      "cachTraGoc": "deu",
+      "cachTraGoc": "cuoiky",
       "kyTraGoc": 1,
       "ngayTraGocTiep": "",
       "gocTraTiep": 0,
