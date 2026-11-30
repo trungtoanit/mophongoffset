@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T05:55:14.961Z",
+  "updatedAt": "2026-11-30T05:55:16.839Z",
   "updatedBy": "admin",
   "donVi": "VND",
   "loans": [
@@ -368,7 +368,7 @@
       "ngayGiaiNgan": "2026-08-21",
       "ngayDaoHan": "2030-07-25",
       "cachTraGoc": "deu",
-      "kyTraGoc": 2,
+      "kyTraGoc": 36,
       "ngayTraGocTiep": "2026-12-25",
       "gocTraTiep": 129135417,
       "taiSan": "Máy (thuê tài chính)",
