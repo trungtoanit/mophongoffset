@@ -6,7 +6,7 @@
   <title>Đăng nhập – Mô phỏng Offset</title>
   <link rel="stylesheet" href="style.css">
   <script src="auth.js"></script>
-  <script>if (currentUser()) location.replace("index.html");</script>
+  <script>if (currentUser()) location.replace("revenue.html");</script>
 </head>
 <body class="center">
   <form id="loginForm" class="card" autocomplete="on">
@@ -23,7 +23,7 @@
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const ok = await login(e.target.username.value, e.target.password.value);
-      if (ok) location.replace("index.html");
+      if (ok) location.replace("revenue.html");
       else {
         document.getElementById("error").hidden = false;
         e.target.password.value = "";
