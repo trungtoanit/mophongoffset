@@ -378,7 +378,7 @@
         // tài chính = tổng các khoản đang trả trong tháng
         r.tcItems = taiChinhList.filter(t => !tcThayBangVay(t) && (!t.tu || key >= t.tu) && (!t.den || key <= t.den) && +t.traThang > 0);
         // khoản vay (trang Khoản vay): gốc + lãi + phí phải trả trong tháng, đổi VND → tỷ
-        r.vayItems = loanList.map((l, i) => ({ ten: l.nganHang || `Khoản vay ${i + 1}`, hd: l.soHopDong || "", ls: +l.laiSuat || 0, ...LOANS.month(l, key) })).filter(v => v.tong > 0)
+        r.vayItems = loanList.map((l, i) => ({ ten: l.nganHang || `Khoản vay ${i + 1}`, hd: l.soHopDong || l.ghiChu || "", ls: +l.laiSuat || 0, ...LOANS.month(l, key) })).filter(v => v.tong > 0)
           .map(v => ({ ...v, goc: v.goc / 1e9, lai: v.lai / 1e9, phi: v.phi / 1e9, tong: v.tong / 1e9, duNoDau: v.duNoDau / 1e9 }));
         r.taiChinhVay = r.vayItems.reduce((a, v) => a + v.tong, 0);
         r.taiChinh = r.tcItems.reduce((a, t) => a + (+t.traThang || 0), 0) + r.taiChinhVay;
