@@ -263,7 +263,7 @@
 
       renderPlan(k0);
       renderChart(k0);
-      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", "ACB Hải Âu", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
+      $("nhList").innerHTML = [...new Set(["ACB", "TECHCOM", "CHAILEASE", "MB", "A LONG", "Khôi", "Anh Giang", "TECHCOM Đại Dương", "ACB Hải Âu", "Cá nhân ngoài", ...loans.map(l => l.nganHang).filter(Boolean)])].map(n => `<option value="${esc(n)}">`).join("");
     }
 
     // biểu đồ cột chồng: gốc (dưới) + lãi (trên) + phí — mỗi cột là 1 tháng, rê chuột xem số
@@ -312,7 +312,7 @@
       const data = loans.map(l => months.map(k => LOANS.month(l, k)));
       const head = `<thead><tr><th class="l">Khoản vay</th>${months.map((k, i) => `<th class="${i === 0 ? "now" : ""}">${mmyy(k)}</th>`).join("")}<th>Tổng 12 tháng</th></tr></thead>`;
       const row = (name, vals, cls = "") => `<tr><td class="l ${cls}">${name}</td>${vals.map((v, i) => `<td class="${cls}${i === 0 ? " now" : ""}" ${v.title ? `title="${esc(v.title)}"` : ""}>${v.v ? short(v.v) : "—"}</td>`).join("")}<td class="${cls} tot">${short(vals.reduce((a, v) => a + v.v, 0))}</td></tr>`;
-      const body = loans.map((l, i) => row(esc(l.nganHang || `Khoản ${i + 1}`) + (l.soHopDong ? ` <span class="muted2">${esc(l.soHopDong)}</span>` : ""),
+      const body = loans.map((l, i) => row(esc(l.nganHang || `Khoản ${i + 1}`) + (l.soHopDong || l.ghiChu ? ` <span class="muted2">${esc(l.soHopDong || l.ghiChu)}</span>` : ""),
         data[i].map(m => ({ v: m.tong, title: `Gốc ${fmt(m.goc)} · Lãi ${fmt(m.lai)}${m.phi ? ` · Phí ${fmt(m.phi)}` : ""}` })))).join("");
       const col = (f) => months.map((_, j) => ({ v: data.reduce((a, d) => a + d[j][f], 0) }));
       $("plan").innerHTML = head + `<tbody>${body}${row("Gốc", col("goc"))}${row("Lãi", col("lai"))}${row("Tổng phải chi", col("tong"), "tot")}</tbody>`;
